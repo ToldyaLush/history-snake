@@ -58,6 +58,16 @@
       width: 100%;
       height: 100%;
       touch-action: none;
+      will-change: transform;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #9f1239 0%, #881337 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(136, 19, 55, 0.45);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      will-change: transform;
     }
 
     .btn-primary {
@@ -208,7 +218,7 @@
           <canvas id="gameCanvas"></canvas>
 
           <!-- START SCREEN OVERLAY -->
-          <div id="start-overlay" class="absolute inset-0 bg-stone-950/92 backdrop-blur-sm flex flex-col justify-center items-center p-4 sm:p-6 overflow-y-auto">
+          <div id="start-overlay" class="absolute inset-0 bg-stone-950/95 flex flex-col justify-center items-center p-4 sm:p-6 overflow-y-auto">
             <div class="w-full max-w-lg text-center">
               <p class="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-1">Interactive Revision Game</p>
               <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100 mb-2">
@@ -267,7 +277,7 @@
           </div>
 
           <!-- PAUSE / STUDY NOTES OVERLAY -->
-          <div id="pause-overlay" class="hidden absolute inset-0 bg-stone-950/95 backdrop-blur-md flex flex-col p-4 sm:p-6 overflow-y-auto z-20">
+          <div id="pause-overlay" class="hidden absolute inset-0 bg-stone-950/95 flex flex-col p-4 sm:p-6 overflow-y-auto z-20">
             <div class="flex items-center justify-between border-b border-stone-700 pb-3 mb-3">
               <div>
                 <h2 id="notes-overlay-title" class="font-serif-display text-xl sm:text-2xl font-bold text-amber-400">Paused — Quick Study Notes</h2>
@@ -284,7 +294,7 @@
           </div>
 
           <!-- GAME OVER / VICTORY OVERLAY -->
-          <div id="gameover-overlay" class="hidden absolute inset-0 bg-stone-950/95 backdrop-blur-md flex flex-col p-5 sm:p-6 overflow-y-auto z-30">
+          <div id="gameover-overlay" class="hidden absolute inset-0 bg-stone-950/95 flex flex-col p-5 sm:p-6 overflow-y-auto z-30">
             <div class="text-center mb-4">
               <p id="end-eyebrow" class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-1">Run Complete</p>
               <h2 id="end-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100">Victory! Topic Mastered</h2>
@@ -368,7 +378,7 @@
   </div>
 
   <!-- AI TOPIC & STUDY GENERATOR MODAL -->
-  <div id="ai-modal" class="hidden fixed inset-0 bg-stone-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="ai-modal" class="hidden fixed inset-0 bg-stone-950/90 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div class="w-full max-w-2xl dark-card rounded-2xl border border-amber-500/30 p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3 border-b border-stone-700 pb-3 mb-4">
         <div>
@@ -836,12 +846,20 @@
       let flashColor = null;
       let flashTimer = 0;
       let toastTimeout = null;
+      let orbSpawnGraceTimer = 0; // 2-second highlight animation for newly spawned orbs
 
       let lastFrameTime = 0;
       let moveAccumulator = 0;
       let animFrameId = null;
       let cellW = 30;
       let cellH = 30;
+
+      // Offscreen canvas for pre-rendering the static checkerboard grid
+      const gridCanvas = document.createElement('canvas');
+      const gridCtx = gridCanvas.getContext('2d');
+
+      // Cached HUD values to prevent unnecessary DOM writes
+      const lastHudState = { score: null, streak: null, highScore: null, lives: null, progress: null };
 
       // --- UTILITY ---
       function shuffle(arr) {
@@ -853,6 +871,25 @@
         return copy;
       }
 
+      function renderOffscreenGrid(width, height) {
+        gridCanvas.width = Math.max(1, Math.floor(width));
+        gridCanvas.height = Math.max(1, Math.floor(height));
+
+        // Warm dark charcoal/parchment grid background
+        gridCtx.fillStyle = '#231f1d';
+        gridCtx.fillRect(0, 0, gridCanvas.width, gridCanvas.height);
+
+        // Subtle checkerboard grid
+        gridCtx.fillStyle = 'rgba(245, 240, 230, 0.03)';
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            if ((r + c) % 2 === 0) {
+              gridCtx.fillRect(c * cellW, r * cellH, cellW, cellH);
+            }
+          }
+        }
+      }
+
       function resizeCanvas() {
         const rect = canvasWrapper.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
@@ -861,6 +898,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         cellW = rect.width / GRID_COLS;
         cellH = rect.height / GRID_ROWS;
+        renderOffscreenGrid(rect.width, rect.height);
         draw();
       }
 
@@ -924,49 +962,145 @@
       }
 
       function updateHUD() {
-        hudScore.textContent = String(score);
-        hudStreak.textContent = streak > 0 ? `${streak}x` : '0x';
-        hudHighScore.textContent = String(highScore);
-        hudLives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
-        hudProgress.textContent = `${masteredSet.size} / ${activePool.length}`;
+        const nextStreak = streak > 0 ? `${streak}x` : '0x';
+        const nextLives = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+        const nextProgress = `${masteredSet.size} / ${activePool.length}`;
+
+        if (lastHudState.score !== score) {
+          hudScore.textContent = String(score);
+          lastHudState.score = score;
+        }
+        if (lastHudState.streak !== nextStreak) {
+          hudStreak.textContent = nextStreak;
+          lastHudState.streak = nextStreak;
+        }
+        if (lastHudState.highScore !== highScore) {
+          hudHighScore.textContent = String(highScore);
+          lastHudState.highScore = highScore;
+        }
+        if (lastHudState.lives !== nextLives) {
+          hudLives.textContent = nextLives;
+          lastHudState.lives = nextLives;
+        }
+        if (lastHudState.progress !== nextProgress) {
+          hudProgress.textContent = nextProgress;
+          lastHudState.progress = nextProgress;
+        }
       }
 
       function renderLegend() {
-        if (!currentQuestion) return;
         optionsLegend.innerHTML = '';
         currentQuestion.options.forEach((optText, idx) => {
           const style = OPTION_STYLES[idx];
-          const row = document.createElement('div');
-          row.className = 'flex items-center gap-3 bg-stone-900/90 border border-stone-700/80 rounded-xl p-2.5';
-          row.innerHTML = `
-            <span class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm border border-white/25 ${style.badgeBg} ${style.badgeText}">
-              ${style.letter}
-            </span>
-            <span class="text-xs sm:text-sm text-stone-100 font-medium leading-snug">${optText}</span>
+          const item = document.createElement('div');
+          item.className = 'flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-900/90 border border-stone-700';
+          item.innerHTML = `
+            <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${style.badgeBg} ${style.badgeText} border border-white/20">${style.letter}</span>
+            <span class="text-xs sm:text-sm text-stone-200 leading-snug pt-0.5">${optText}</span>
           `;
-          optionsLegend.appendChild(row);
+          optionsLegend.appendChild(item);
         });
+      }
+
+      function gridDistance(a, b, max) {
+        const d = Math.abs(a - b);
+        return wrapWalls ? Math.min(d, max - d) : d;
       }
 
       function spawnAnswerTiles() {
         answerTiles = [];
-        const occupied = new Set(snake.map(s => `${s.x},${s.y}`));
-        // Also avoid spawning directly on top of the snake's very next head position
-        const headNextX = (snake[0].x + dir.x + GRID_COLS) % GRID_COLS;
-        const headNextY = (snake[0].y + dir.y + GRID_ROWS) % GRID_ROWS;
-        occupied.add(`${headNextX},${headNextY}`);
+        const head = snake[0];
+
+        // Strictly exclude every tile occupied by the snake's body
+        const bodySet = new Set(snake.map(s => `${s.x},${s.y}`));
+
+        // Strictly exclude the 5x5 box centered on the snake's head (radius 2)
+        // AND the immediate 4-tile forward path in the snake's heading direction
+        const excludedSet = new Set(bodySet);
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const ex = wrapWalls ? (head.x + dx + GRID_COLS) % GRID_COLS : head.x + dx;
+            const ey = wrapWalls ? (head.y + dy + GRID_ROWS) % GRID_ROWS : head.y + dy;
+            if (ex >= 0 && ex < GRID_COLS && ey >= 0 && ey < GRID_ROWS) {
+              excludedSet.add(`${ex},${ey}`);
+            }
+          }
+        }
+        for (let step = 1; step <= 4; step++) {
+          const fx = wrapWalls ? (head.x + dir.x * step + GRID_COLS) % GRID_COLS : head.x + dir.x * step;
+          const fy = wrapWalls ? (head.y + dir.y * step + GRID_ROWS) % GRID_ROWS : head.y + dir.y * step;
+          if (fx >= 0 && fx < GRID_COLS && fy >= 0 && fy < GRID_ROWS) {
+            excludedSet.add(`${fx},${fy}`);
+          }
+        }
+
+        // Build candidate list of all safe cells
+        const safeCells = [];
+        const fallbackCells = [];
+        for (let y = 0; y < GRID_ROWS; y++) {
+          for (let x = 0; x < GRID_COLS; x++) {
+            const key = `${x},${y}`;
+            if (bodySet.has(key)) continue;
+            fallbackCells.push({ x, y });
+            if (!excludedSet.has(key)) safeCells.push({ x, y });
+          }
+        }
+
+        const primaryPool = shuffle(safeCells);
+        const backupPool = shuffle(fallbackCells);
+
+        function isSpacedApart(x, y, minDist) {
+          for (let i = 0; i < answerTiles.length; i++) {
+            const t = answerTiles[i];
+            const dx = gridDistance(x, t.x, GRID_COLS);
+            const dy = gridDistance(y, t.y, GRID_ROWS);
+            if (Math.max(dx, dy) < minDist) return false;
+          }
+          return true;
+        }
 
         for (let i = 0; i < currentQuestion.options.length; i++) {
-          let tries = 0;
-          let x, y;
-          do {
-            x = Math.floor(Math.random() * GRID_COLS);
-            y = Math.floor(Math.random() * GRID_ROWS);
-            tries++;
-          } while (occupied.has(`${x},${y}`) && tries < 200);
-          occupied.add(`${x},${y}`);
-          answerTiles.push({ x, y, optIndex: i });
+          let chosen = null;
+
+          // Pass 1: Strictly outside 5x5 + 4-tile path, spaced at least 2 tiles apart
+          for (let j = 0; j < primaryPool.length; j++) {
+            const c = primaryPool[j];
+            if (answerTiles.some(t => t.x === c.x && t.y === c.y)) continue;
+            if (isSpacedApart(c.x, c.y, 2)) {
+              chosen = c;
+              break;
+            }
+          }
+
+          // Pass 2: Relax spacing between orbs, keep 5x5 + 4-tile forward exclusion
+          if (!chosen) {
+            for (let j = 0; j < primaryPool.length; j++) {
+              const c = primaryPool[j];
+              if (!answerTiles.some(t => t.x === c.x && t.y === c.y)) {
+                chosen = c;
+                break;
+              }
+            }
+          }
+
+          // Pass 3: Board nearly full — never spawn on snake body or head
+          if (!chosen) {
+            for (let j = 0; j < backupPool.length; j++) {
+              const c = backupPool[j];
+              if (!answerTiles.some(t => t.x === c.x && t.y === c.y)) {
+                chosen = c;
+                break;
+              }
+            }
+          }
+
+          if (chosen) {
+            answerTiles.push({ x: chosen.x, y: chosen.y, optIndex: i });
+          }
         }
+
+        // Trigger 2-second grace/respawn visual pulse so player can clearly spot new orbs
+        orbSpawnGraceTimer = 2.0;
       }
 
       function loadQuestion(index) {
@@ -1293,18 +1427,12 @@
         const width = GRID_COLS * cellW;
         const height = GRID_ROWS * cellH;
 
-        // Warm dark charcoal/parchment grid background
-        ctx.fillStyle = '#231f1d';
-        ctx.fillRect(0, 0, width, height);
-
-        // Subtle checkerboard grid
-        for (let r = 0; r < GRID_ROWS; r++) {
-          for (let c = 0; c < GRID_COLS; c++) {
-            if ((r + c) % 2 === 0) {
-              ctx.fillStyle = 'rgba(245, 240, 230, 0.03)';
-              ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
-            }
-          }
+        // Blit pre-rendered static background grid in a single fast draw call
+        if (gridCanvas.width > 0 && gridCanvas.height > 0) {
+          ctx.drawImage(gridCanvas, 0, 0, width, height);
+        } else {
+          ctx.fillStyle = '#231f1d';
+          ctx.fillRect(0, 0, width, height);
         }
 
         // Grid border indicator for wrap-around vs solid wall
@@ -1312,33 +1440,50 @@
         ctx.lineWidth = wrapWalls ? 2 : 4;
         ctx.strokeRect(1, 1, width - 2, height - 2);
 
-        // Draw Answer Tiles (A, B, C, D)
+        // Compute pulse phase for newly spawned orbs (2-second grace highlight)
+        const isSpawning = orbSpawnGraceTimer > 0;
+        const pulse = isSpawning ? (0.5 + 0.5 * Math.sin(orbSpawnGraceTimer * Math.PI * 5)) : 0;
+
+        // Draw Answer Tiles (A, B, C, D) with flat layered vector style (no heavy shadowBlur)
+        const fontPx = Math.max(11, Math.floor(Math.min(cellW, cellH) * 0.52));
+        ctx.font = `bold ${fontPx}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
         answerTiles.forEach(tile => {
           const style = OPTION_STYLES[tile.optIndex];
           const px = tile.x * cellW;
           const py = tile.y * cellH;
           const pad = Math.min(cellW, cellH) * 0.1;
 
-          // Glow effect
-          ctx.save();
-          ctx.shadowColor = style.border;
-          ctx.shadowBlur = 10;
+          // Lightweight outer highlight ring during the 2-second spawn grace window
+          if (isSpawning) {
+            const ringExpand = 2 + pulse * 3;
+            ctx.strokeStyle = style.border;
+            ctx.globalAlpha = 0.25 + pulse * 0.45;
+            ctx.lineWidth = 2;
+            drawRoundedRect(px + pad - ringExpand, py + pad - ringExpand, cellW - (pad - ringExpand) * 2, cellH - (pad - ringExpand) * 2, 10);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          // Subtle drop base for crisp depth
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          drawRoundedRect(px + pad, py + pad + 2, cellW - pad * 2, cellH - pad * 2, 8);
+          ctx.fill();
+
+          // Main tile fill
           ctx.fillStyle = style.bg;
           drawRoundedRect(px + pad, py + pad, cellW - pad * 2, cellH - pad * 2, 8);
           ctx.fill();
-          ctx.restore();
 
-          // Tile border
+          // Crisp vector border
           ctx.strokeStyle = style.border;
-          ctx.lineWidth = 2;
-          drawRoundedRect(px + pad, py + pad, cellW - pad * 2, cellH - pad * 2, 8);
+          ctx.lineWidth = isSpawning ? 2.5 : 2;
           ctx.stroke();
 
           // Letter label
           ctx.fillStyle = '#ffffff';
-          ctx.font = `bold ${Math.max(11, Math.floor(Math.min(cellW, cellH) * 0.52))}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
           ctx.fillText(style.letter, px + cellW / 2, py + cellH / 2 + 1);
         });
 
@@ -1413,6 +1558,9 @@
 
         if (flashTimer > 0) {
           flashTimer = Math.max(0, flashTimer - dt / 1000);
+        }
+        if (orbSpawnGraceTimer > 0) {
+          orbSpawnGraceTimer = Math.max(0, orbSpawnGraceTimer - dt / 1000);
         }
 
         moveAccumulator += dt;
