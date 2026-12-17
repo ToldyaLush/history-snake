@@ -404,6 +404,22 @@
             1. Upload Study File (.txt, .md, .csv, .pdf)
           </label>
           <input id="ai-file-input" type="file" accept=".txt,.md,.csv,.pdf"
+            class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-600 file:text-stone-950 hover:file:bg-amber-500 cursor-pointer" />
+          <p id="ai-file-status" class="text-[11px] text-stone-400 mt-1.5">
+            No file uploaded yet. You can also paste text below.
+          </p>
+        </div>
+
+        <!-- Paste Text -->
+        <div>
+          <label for="ai-text-input" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
+            2. Or Paste Study Notes / Textbook Excerpt
+          </label>
+          <textarea id="ai-text-input" rows="4"
+            placeholder="Paste your Cambridge notes, PDF text, or syllabus outline here..."
+            class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
         <!-- Custom Prompt + Subject Code + Question Count -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
