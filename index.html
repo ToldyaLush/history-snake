@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Post-WWI Italy: History Snake (1919–1922)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-charcoal: #1c1917;
+      --panel-dark: #292524;
+      --parchment: #f5f0e6;
+      --parchment-dark: #e7decb;
+      --crimson: #881337;
+      --crimson-light: #be123c;
+      --olive: #3f6212;
+      --olive-light: #65a30d;
+      --gold: #b45309;
+      --gold-light: #d97706;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-charcoal);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(136, 19, 55, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(180, 83, 9, 0.12), transparent 40%);
+      color: var(--parchment);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .parchment-card {
+      background-color: var(--parchment);
+      color: #1c1917;
+      border: 2px solid #d6c8b0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(180, 150, 100, 0.15);
+    }
+
+    .dark-card {
+      background-color: rgba(41, 37, 36, 0.92);
+      border: 1px solid rgba(214, 200, 176, 0.18);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #9f1239 0%, #881337 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(136, 19, 55, 0.45);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.4);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+    }
+
+    .dpad-btn {
+      background: rgba(41, 37, 36, 0.95);
+      border: 1px solid rgba(214, 200, 176, 0.35);
+      color: var(--parchment);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+      transition: background 0.1s ease, transform 0.1s ease;
+      user-select: none;
+    }
+    .dpad-btn:active {
+      background: var(--crimson);
+      transform: scale(0.94);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1c1917;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #57534e;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #78716c;
+    }
+
+    @keyframes toastFadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim {
+      animation: toastFadeIn 0.2s ease-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Main App Container -->
+  <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-400">
+          <span>A Level History • 1919–1922</span>
+        </div>
+        <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100 leading-tight">
+          Italy After WWI: <span class="text-amber-500">History Snake</span>
+        </h1>
+      </div>
+
+      <!-- Top Action Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-ai-gen" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-stone-950 shadow-md transition flex items-center gap-1.5" title="Generate topics, questions & notes with AI">
+          <span>AI Generator</span>
+        </button>
+        <button id="btn-cheat-sheet" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition flex items-center gap-1.5" title="Pause & Open Study Notes (Space)">
+          <span>Study Notes</span>
+          <span class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded bg-stone-900 text-stone-400">SPACE</span>
+        </button>
+        <button id="btn-pause" class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+          Pause
+        </button>
+        <button id="btn-restart-top" class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-100 transition">
+          Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- HUD Dashboard (Shown during active play) -->
+    <div id="hud-bar" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3 mb-3">
+      <div class="dark-card rounded-xl px-3 py-2 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-stone-400">Score</span>
+        <span id="hud-score" class="text-lg sm:text-xl font-bold text-amber-400">0</span>
+      </div>
+      <div class="dark-card rounded-xl px-3 py-2 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-stone-400">Streak</span>
+        <span id="hud-streak" class="text-lg sm:text-xl font-bold text-lime-400">0x</span>
+      </div>
+      <div class="dark-card rounded-xl px-3 py-2 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-stone-400">High Score</span>
+        <span id="hud-highscore" class="text-lg sm:text-xl font-bold text-stone-200">0</span>
+      </div>
+      <div class="dark-card rounded-xl px-3 py-2 flex flex-col">
+        <span class="text-[10px] uppercase tracking-wider text-stone-400">Lives</span>
+        <div id="hud-lives" class="flex items-center gap-1 text-lg sm:text-xl leading-none mt-0.5">❤️❤️❤️</div>
+      </div>
+      <div class="dark-card rounded-xl px-3 py-2 flex flex-col col-span-2 sm:col-span-1">
+        <span class="text-[10px] uppercase tracking-wider text-stone-400">Mastered</span>
+        <span id="hud-progress" class="text-lg sm:text-xl font-bold text-stone-100">0 / 18</span>
+      </div>
+    </div>
+
+    <!-- Question Prompt Banner (Shown during active play) -->
+    <div id="question-banner" class="hidden parchment-card rounded-2xl p-3 sm:p-4 mb-3 transition-colors duration-200">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <span id="q-topic-badge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-900 text-stone-100">
+          Topic
+        </span>
+        <span id="q-counter" class="text-xs font-semibold text-stone-600">
+          Question 1
+        </span>
+      </div>
+      <p id="q-text" class="font-serif-display text-base sm:text-xl font-bold text-stone-900 leading-snug">
+        Loading question...
+      </p>
+    </div>
+
+    <!-- Feedback Toast Area (Inside game view) -->
+    <div id="feedback-toast" class="hidden rounded-xl px-4 py-2.5 mb-3 text-xs sm:text-sm font-medium toast-anim border"></div>
+
+    <!-- MAIN CONTENT GRID: Canvas + Side Legend / Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start flex-1">
+
+      <!-- Left / Center: Game Canvas Container -->
+      <div class="lg:col-span-8 flex flex-col items-center w-full">
+        <div id="canvas-wrapper" class="relative w-full aspect-[4/3] max-h-[540px] rounded-2xl overflow-hidden border-2 border-stone-700 bg-stone-900 shadow-2xl">
+          <canvas id="gameCanvas"></canvas>
+
+          <!-- START SCREEN OVERLAY -->
+          <div id="start-overlay" class="absolute inset-0 bg-stone-950/92 backdrop-blur-sm flex flex-col justify-center items-center p-4 sm:p-6 overflow-y-auto">
+            <div class="w-full max-w-lg text-center">
+              <p class="text-xs font-semibold uppercase tracking-widest text-amber-400 mb-1">Interactive Revision Game</p>
+              <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100 mb-2">
+                How Did Mussolini Gain Control of Italy?
+              </h2>
+              <p class="text-xs sm:text-sm text-stone-300 mb-4 leading-relaxed">
+                Steer the snake to eat the <strong class="text-amber-400">correct answer tile (A, B, C, or D)</strong> for each historical prompt. Master all 18 facts across the 6 post-war crises!
+              </p>
+
+              <!-- Options Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-4">
+                <div class="bg-stone-900/90 border border-stone-700 rounded-xl p-3">
+                  <label for="topic-select" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Topic Filter</label>
+                  <select id="topic-select" class="w-full bg-stone-800 border border-stone-600 rounded-lg px-2.5 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500">
+                    <option value="ALL">All 6 Topics (18 Questions)</option>
+                    <option value="Impact of WWI">1. Impact of WWI on Italy</option>
+                    <option value="Mutilated Victory">2. The ‘Mutilated Victory’</option>
+                    <option value="Seizure of Fiume">3. Seizure of Fiume</option>
+                    <option value="Economic Challenges">4. Economic Challenges</option>
+                    <option value="Government Instability">5. Government Instability</option>
+                    <option value="Biennio Rosso">6. Biennio Rosso (1919–20)</option>
+                  </select>
+                </div>
+
+                <div class="bg-stone-900/90 border border-stone-700 rounded-xl p-3">
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Snake Speed</label>
+                  <div class="grid grid-cols-3 gap-1.5" id="speed-selector">
+                    <button data-speed="slow" class="speed-btn py-1.5 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-600/30 text-amber-200 transition">Slow</button>
+                    <button data-speed="normal" class="speed-btn py-1.5 rounded-lg text-xs font-semibold border border-stone-600 bg-stone-800 text-stone-300 transition">Normal</button>
+                    <button data-speed="fast" class="speed-btn py-1.5 rounded-lg text-xs font-semibold border border-stone-600 bg-stone-800 text-stone-300 transition">Fast</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Wrap-around toggle -->
+              <label class="inline-flex items-center gap-2.5 bg-stone-900/90 border border-stone-700 rounded-xl px-4 py-2 mb-5 cursor-pointer select-none">
+                <input id="wrap-toggle" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
+                <span class="text-xs sm:text-sm text-stone-200 font-medium">Wrap-around Walls <span class="text-stone-400 text-xs">(Relaxed Study Mode)</span></span>
+              </label>
+
+              <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <button id="btn-start" class="btn-primary px-8 py-3 rounded-xl font-bold text-sm sm:text-base tracking-wide">
+                  Start Game
+                </button>
+                <button id="btn-open-notes-start" class="px-5 py-3 rounded-xl font-semibold text-sm bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+                  Read Study Notes
+                </button>
+                <button id="btn-open-ai-start" class="btn-gold px-5 py-3 rounded-xl font-semibold text-sm">
+                  AI Generator
+                </button>
+              </div>
+              <p class="text-[11px] text-stone-400 mt-3">
+                Controls: Arrow Keys / WASD • Spacebar for Notes • P / Esc to Pause • Touch D-Pad on mobile
+              </p>
+            </div>
+          </div>
+
+          <!-- PAUSE / STUDY NOTES OVERLAY -->
+          <div id="pause-overlay" class="hidden absolute inset-0 bg-stone-950/95 backdrop-blur-md flex flex-col p-4 sm:p-6 overflow-y-auto z-20">
+            <div class="flex items-center justify-between border-b border-stone-700 pb-3 mb-3">
+              <div>
+                <h2 id="notes-overlay-title" class="font-serif-display text-xl sm:text-2xl font-bold text-amber-400">Paused — Quick Study Notes</h2>
+                <p id="notes-overlay-subtitle" class="text-xs text-stone-400">Review the 6 key post-WWI crises before resuming.</p>
+              </div>
+              <button id="btn-resume" class="btn-gold px-4 py-2 rounded-lg text-xs sm:text-sm font-bold">
+                Resume
+              </button>
+            </div>
+
+            <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-200 leading-relaxed flex-1">
+              <!-- Populated dynamically by renderStudyNotes() -->
+            </div>
+          </div>
+
+          <!-- GAME OVER / VICTORY OVERLAY -->
+          <div id="gameover-overlay" class="hidden absolute inset-0 bg-stone-950/95 backdrop-blur-md flex flex-col p-5 sm:p-6 overflow-y-auto z-30">
+            <div class="text-center mb-4">
+              <p id="end-eyebrow" class="text-xs font-bold uppercase tracking-widest text-amber-400 mb-1">Run Complete</p>
+              <h2 id="end-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100">Victory! Topic Mastered</h2>
+              <p id="end-reason" class="text-xs sm:text-sm text-stone-400 mt-1"></p>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto w-full mb-4">
+              <div class="bg-stone-900 border border-stone-700 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] uppercase text-stone-400">Final Score</div>
+                <div id="end-score" class="text-xl font-bold text-amber-400">0</div>
+              </div>
+              <div class="bg-stone-900 border border-stone-700 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] uppercase text-stone-400">Accuracy</div>
+                <div id="end-accuracy" class="text-xl font-bold text-lime-400">100%</div>
+              </div>
+              <div class="bg-stone-900 border border-stone-700 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] uppercase text-stone-400">Mastered</div>
+                <div id="end-mastered" class="text-xl font-bold text-stone-100">0/0</div>
+              </div>
+            </div>
+
+            <!-- Missed Questions Review -->
+            <div id="missed-section" class="flex-1 bg-stone-900/80 border border-stone-700 rounded-xl p-3 mb-4 overflow-y-auto max-h-44">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-2">Questions to Review</h3>
+              <div id="missed-list" class="space-y-2 text-xs text-stone-200"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 justify-center">
+              <button id="btn-play-again" class="btn-primary px-6 py-2.5 rounded-xl font-bold text-sm">
+                Play Again
+              </button>
+              <button id="btn-back-menu" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+                Change Topic
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Mobile Touch D-Pad -->
+        <div class="mt-4 grid grid-cols-3 gap-2 w-44 sm:hidden select-none" aria-label="Touch Controls">
+          <div></div>
+          <button id="dpad-up" class="dpad-btn rounded-xl h-12 flex items-center justify-center text-xl font-bold">▲</button>
+          <div></div>
+          <button id="dpad-left" class="dpad-btn rounded-xl h-12 flex items-center justify-center text-xl font-bold">◀</button>
+          <button id="dpad-down" class="dpad-btn rounded-xl h-12 flex items-center justify-center text-xl font-bold">▼</button>
+          <button id="dpad-right" class="dpad-btn rounded-xl h-12 flex items-center justify-center text-xl font-bold">▶</button>
+        </div>
+      </div>
+
+      <!-- Right: Answer Legend & Quick Guide -->
+      <aside class="lg:col-span-4 w-full flex flex-col gap-3">
+        <div class="dark-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-serif-display text-lg font-bold text-stone-100">Answer Tiles</h2>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-stone-800 text-stone-400">Eat the right letter</span>
+          </div>
+          <div id="options-legend" class="space-y-2.5">
+            <p class="text-xs text-stone-400 italic">Start the game to view your A, B, C, and D answer choices here.</p>
+          </div>
+        </div>
+
+        <div class="dark-card rounded-2xl p-4 text-xs text-stone-300 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">How to Play</h3>
+          <div class="flex items-start gap-2">
+            <span class="text-lime-400 font-bold">✓</span>
+            <span><strong>Correct tile:</strong> Snake grows, <strong>+10 × streak</strong> points, green flash &amp; fact toast.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-rose-400 font-bold">✗</span>
+            <span><strong>Wrong tile:</strong> Loses 1 life, resets streak, red flash &amp; shows a correction hint.</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold">★</span>
+            <span>Press <strong>Spacebar</strong> for Study Notes, or <strong>P / Esc</strong> to Pause &amp; Resume.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- AI TOPIC & STUDY GENERATOR MODAL -->
+  <div id="ai-modal" class="hidden fixed inset-0 bg-stone-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-2xl dark-card rounded-2xl border border-amber-500/30 p-5 sm:p-6 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-700 pb-3 mb-4">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Bring Your Own Notes • Free Open AI</p>
+          <h2 class="font-serif-display text-xl sm:text-2xl font-bold text-stone-100">AI Topic &amp; Study Generator</h2>
+        </div>
+        <button id="btn-close-ai" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-sm font-bold" title="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <!-- Error / Status Box -->
+      <div id="ai-error-box" class="hidden mb-4 rounded-xl px-3.5 py-2.5 text-xs bg-rose-950/90 border border-rose-500 text-rose-100 leading-relaxed"></div>
+      <div id="ai-status-box" class="hidden mb-4 rounded-xl px-3.5 py-2.5 text-xs bg-lime-950/90 border border-lime-500 text-lime-100 leading-relaxed"></div>
+
+      <div class="space-y-4 text-xs sm:text-sm">
+        <!-- File Upload -->
+        <div class="bg-stone-900/90 border border-stone-700 rounded-xl p-3">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1.5">
+            1. Upload Study File (.txt, .md, .csv, .pdf)
+          </label>
+          <input id="ai-file-input" type="file" accept=".txt,.md,.csv,.pdf"
+            class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-600 file:text-stone-950 hover:file:bg-amber-500 cursor-pointer" />
+          <p id="ai-file-status" class="text-[11px] text-stone-400 mt-1.5">No file uploaded yet. You can also paste text below.</p>
+        </div>
+
+        <!-- Pasted Text -->
+        <div>
+          <label for="ai-text-input" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
+            2. Or Paste Study Notes / Source Text
+          </label>
+          <textarea id="ai-text-input" rows="4" placeholder="Paste textbook notes, essay outlines, or bullet points here..."
+            class="w-full bg-stone-900 border border-stone-700 rounded-xl p-3 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <!-- Custom Prompt + Question Count -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="ai-prompt-input" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
+              3. Custom Prompt / Focus
+            </label>
+            <input id="ai-prompt-input" type="text"
+              value="Focus on key dates, causes, and exam definitions."
+              placeholder="e.g., Focus on key dates, causes, and exam definitions"
+              class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label for="ai-qcount-select" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
+              Questions
+            </label>
+            <select id="ai-qcount-select" class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500">
+              <option value="6">6 Questions</option>
+              <option value="10">10 Questions</option>
+              <option value="12" selected>12 Questions</option>
+              <option value="18">18 Questions</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Provider Selector -->
+        <div class="bg-stone-900/90 border border-stone-700 rounded-xl p-3 space-y-3">
+          <div>
+            <label for="ai-provider-select" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">
+              4. AI Provider
+            </label>
+            <select id="ai-provider-select" class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500">
+              <option value="groq" selected>Groq (Free Tier — Llama / Mixtral / Gemma)</option>
+              <option value="openrouter">OpenRouter (Free Models — DeepSeek / Gemma)</option>
+              <option value="custom">Custom OpenAI-Compatible Endpoint (DeepSeek API / Local Ollama)</option>
+            </select>
+          </div>
+
+          <!-- Groq Panel (Default) -->
+          <div id="provider-groq" class="space-y-2.5">
+            <div>
+              <label for="groq-model-select" class="block text-[11px] text-stone-400 mb-1">Groq Model</label>
+              <select id="groq-model-select" class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500">
+                <option value="openai/gpt-oss-120b" selected>openai/gpt-oss-120b (Recommended)</option>
+                <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (Fastest)</option>
+                <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Preview Alternative)</option>
+              </select>
+            </div>
+            <div>
+              <label for="groq-custom-model" class="block text-[11px] text-stone-400 mb-1">
+                Custom Groq Model ID <span class="text-stone-500">(optional — overrides dropdown above)</span>
+              </label>
+              <input id="groq-custom-model" type="text" placeholder="e.g., openai/gpt-oss-120b"
+                class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="groq-api-key" class="block text-[11px] text-stone-400 mb-1">
+                Groq API Key
+                <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="text-amber-400 underline hover:text-amber-300 ml-1">Get key at console.groq.com/keys</a>
+                <span class="text-stone-500"> (stored only in browser localStorage)</span>
+              </label>
+              <input id="groq-api-key" type="password" placeholder="gsk_..."
+                class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- OpenRouter Panel -->
+          <div id="provider-openrouter" class="hidden space-y-2.5">
+            <div>
+              <label for="or-model-select" class="block text-[11px] text-stone-400 mb-1">Model</label>
+              <select id="or-model-select" class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500">
+                <option value="deepseek/deepseek-v4.1-flash-1214:free">deepseek/deepseek-v4.1-flash-1214:free (Default)</option>
+                <option value="openrouter/free">openrouter/free (Auto-route free model)</option>
+                <option value="google/gemma-4-26b-a4b-it:free">google/gemma-4-26b-a4b-it:free</option>
+              </select>
+            </div>
+            <div>
+              <label for="or-api-key" class="block text-[11px] text-stone-400 mb-1">
+                OpenRouter API Key <span class="text-stone-500">(stored in localStorage only)</span>
+              </label>
+              <input id="or-api-key" type="password" placeholder="sk-or-v1-..."
+                class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
+            </div>
+          </div>
+
+          <!-- Custom Endpoint Panel -->
+          <div id="provider-custom" class="hidden space-y-2.5">
+            <div>
+              <label for="custom-base-url" class="block text-[11px] text-stone-400 mb-1">Base URL (Chat Completions endpoint)</label>
+              <input id="custom-base-url" type="text" placeholder="http://localhost:11434/v1/chat/completions"
+                value="http://localhost:11434/v1/chat/completions"
+                class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="custom-model-name" class="block text-[11px] text-stone-400 mb-1">Model Name</label>
+                <input id="custom-model-name" type="text" placeholder="deepseek-r1 or deepseek-flash"
+                  value="deepseek-r1"
+                  class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label for="custom-api-key" class="block text-[11px] text-stone-400 mb-1">API Key (optional for Ollama)</label>
+                <input id="custom-api-key" type="password" placeholder="Leave blank for local Ollama"
+                  class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btn-reset-italy" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+            Reset to Post-WWI Italy
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-cancel-ai" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 transition">
+              Cancel
+            </button>
+            <button id="btn-generate-ai" class="btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2">
+              <span id="ai-spinner" class="hidden inline-block w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+              <span id="ai-btn-label">Generate Game &amp; Notes</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Post-WWI Italy History Snake (1919–1922)
+     * Self-contained educational game using HTML5 Canvas.
+     */
+    (function () {
+      'use strict';
+
+      // --- QUESTION BANK (18 Questions across 6 Subtopics) ---
+      const QUESTION_BANK = [
+        // 1. Impact of WWI on Italy
+        {
+          topic: 'Impact of WWI',
+          question: 'Roughly how many Italians died in the First World War?',
+          options: ['Over 1.2 million', 'Around 300,000', 'Over 3.5 million', 'About 500,000'],
+          correct: 0,
+          fact: 'Italy suffered over 1.2 million deaths and spent 148 billion lire on the war effort.'
+        },
+        {
+          topic: 'Impact of WWI',
+          question: 'Why was Benito Mussolini expelled from the Italian Socialist Party (PSI) in WWI?',
+          options: ['For demanding higher taxes', 'For supporting Italian intervention in the war', 'For backing Woodrow Wilson', 'For joining the Catholic Party'],
+          correct: 1,
+          fact: 'The PSI favored neutrality, so Mussolini was expelled for supporting pro-war national syndicalism.'
+        },
+        {
+          topic: 'Impact of WWI',
+          question: 'Which elite WWI special forces veterans formed the backbone of Mussolini’s early squads?',
+          options: ['The Alpini', 'The Bersaglieri', 'The Arditi', 'The Carabinieri'],
+          correct: 2,
+          fact: 'Disillusioned Arditi veterans felt betrayed by the government and later joined Fascist squadrismo.'
+        },
+
+        // 2. The 'Mutilated Victory'
+        {
+          topic: 'Mutilated Victory',
+          question: 'Which secret 1915 treaty promised Italy territories like Istria and northern Dalmatia?',
+          options: ['Treaty of Versailles', 'Treaty of Rapallo', 'Treaty of Rome', 'Treaty of London'],
+          correct: 3,
+          fact: 'Under the secret 1915 Treaty of London, the Allies promised Italy Trentino, South Tyrol, Istria, and northern Dalmatia.'
+        },
+        {
+          topic: 'Mutilated Victory',
+          question: 'Which world leader opposed the Treaty of London with his 14 Points at Paris in 1919?',
+          options: ['Woodrow Wilson', 'David Lloyd George', 'Georges Clemenceau', 'Vladimir Lenin'],
+          correct: 0,
+          fact: 'US President Woodrow Wilson rejected secret treaties and favored borders based on nationality and ethnicity.'
+        },
+        {
+          topic: 'Mutilated Victory',
+          question: 'Who coined the phrase “mutilated victory” to express Italian nationalist outrage?',
+          options: ['Benito Mussolini', 'Gabriele D’Annunzio', 'Giovanni Giolitti', 'Vittorio Orlando'],
+          correct: 1,
+          fact: 'Poet Gabriele D’Annunzio invented the phrase “mutilated victory” after Italy was denied Fiume and Dalmatia.'
+        },
+
+        // 3. Seizure of Fiume
+        {
+          topic: 'Seizure of Fiume',
+          question: 'When did Gabriele D’Annunzio march into and seize the port city of Fiume?',
+          options: ['November 1918', 'March 1921', 'September 1919', 'October 1922'],
+          correct: 2,
+          fact: 'D’Annunzio seized Fiume in September 1919 with about 2,000 armed followers, mostly ex-soldiers.'
+        },
+        {
+          topic: 'Seizure of Fiume',
+          question: 'How long did D’Annunzio and his 2,000 followers hold the city of Fiume?',
+          options: ['3 months', '6 weeks', '4 years', '15 months'],
+          correct: 3,
+          fact: 'D’Annunzio held Fiume for 15 months, inspiring nationalists and exposing the weakness of the Liberal state.'
+        },
+        {
+          topic: 'Seizure of Fiume',
+          question: 'What was the wider political significance of D’Annunzio’s occupation of Fiume?',
+          options: ['It showed Liberal weakness & modeled direct action', 'It ended Fascist support', 'It secured Dalmatia for Italy', 'It united Socialists and Liberals'],
+          correct: 0,
+          fact: 'His defiance exposed the Liberal government’s weakness and created a blueprint of direct action Mussolini later adopted.'
+        },
+
+        // 4. Economic Challenges
+        {
+          topic: 'Economic Challenges',
+          question: 'What was Prime Minister Francesco Saverio Nitti’s failed economic slogan in 1919?',
+          options: ['“Land and Liberty”', '“Consume less and produce more”', '“Bread, Peace, and Jobs”', '“All Power to the Soviets”'],
+          correct: 1,
+          fact: 'Nitti’s policy failed when the US and Britain refused further loans to Italy.'
+        },
+        {
+          topic: 'Economic Challenges',
+          question: 'Why was Finance Minister Filippo Meda’s proposed wealth/capital tax blocked?',
+          options: ['The King vetoed it', 'The PSI voted against it', 'Industrial and financial elites blocked it', 'It was banned by the Treaty of London'],
+          correct: 2,
+          fact: 'Industrialists and banks blocked Meda’s capital tax, forcing a large national loan that worsened inflation.'
+        },
+        {
+          topic: 'Economic Challenges',
+          question: 'Which economist advised Britain not to lend more to Italy, calling it “a hopeless case”?',
+          options: ['Milton Friedman', 'Adam Smith', 'Karl Marx', 'John Maynard Keynes'],
+          correct: 3,
+          fact: 'John Maynard Keynes advised his government to stop lending to Rome during Italy’s post-war crisis.'
+        },
+
+        // 5. Government Instability
+        {
+          topic: 'Government Instability',
+          question: 'What voting system was introduced for Italy’s November 1919 general election?',
+          options: ['Proportional representation', 'First-past-the-post', 'Universal women’s suffrage', 'Indirect royal election'],
+          correct: 0,
+          fact: 'Proportional representation helped mass parties surge and cost the divided Liberals their outright majority.'
+        },
+        {
+          topic: 'Government Instability',
+          question: 'Which party won the largest share of the vote (32%) in the November 1919 election?',
+          options: ['National Fascist Party', 'Italian Socialist Party (PSI)', 'Liberal Party', 'Italian People’s Party (PPI)'],
+          correct: 1,
+          fact: 'The PSI won 32% of the vote in November 1919, becoming the biggest party in Italy.'
+        },
+        {
+          topic: 'Government Instability',
+          question: 'How well did the Catholic Italian People’s Party (PPI) perform in the 1919 election?',
+          options: ['Won 5% and 20 seats', 'Won 45% and formed a majority', 'Won 20.5% and 100 seats', 'Boycotted the election'],
+          correct: 2,
+          fact: 'Led by Don Luigi Sturzo, the PPI won 20.5% of the vote and 100 seats in the Chamber of Deputies.'
+        },
+
+        // 6. Biennio Rosso
+        {
+          topic: 'Biennio Rosso',
+          question: 'What does the historical term “Biennio Rosso” (1919–20) translate to?',
+          options: ['“The Great Depression”', '“Two Black Years”', '“Mutilated Victory”', '“Two Red Years”'],
+          correct: 3,
+          fact: 'The Biennio Rosso (“Two Red Years”) was a wave of mass strikes, worker protests, and land/factory occupations.'
+        },
+        {
+          topic: 'Biennio Rosso',
+          question: 'Which major city saw armed workers occupy factories in September 1920?',
+          options: ['Milan', 'Rome', 'Venice', 'Palermo'],
+          correct: 0,
+          fact: 'In September 1920, armed workers occupied factories in Milan, fueling elite fears of a Bolshevik revolution.'
+        },
+        {
+          topic: 'Biennio Rosso',
+          question: 'How did industrialists, landowners, and the middle class respond to the Biennio Rosso?',
+          options: ['They joined the Socialist Party', 'They financed Mussolini’s Blackshirts', 'They backed a wealth tax', 'They moved to Fiume'],
+          correct: 1,
+          fact: 'Fearing socialist revolution, conservative elites financed Mussolini’s squadrismo to crush left-wing unions.'
+        }
+      ];
+
+      // Visual config for A, B, C, D tiles
+      const OPTION_STYLES = [
+        { letter: 'A', bg: '#9f1239', border: '#fda4af', badgeBg: 'bg-rose-800', badgeText: 'text-rose-100' },     // Crimson
+        { letter: 'B', bg: '#3f6212', border: '#bef264', badgeBg: 'bg-lime-800', badgeText: 'text-lime-100' },     // Olive
+        { letter: 'C', bg: '#b45309', border: '#fcd34d', badgeBg: 'bg-amber-700', badgeText: 'text-amber-100' },   // Gold
+        { letter: 'D', bg: '#334155', border: '#cbd5e1', badgeBg: 'bg-slate-700', badgeText: 'text-slate-100' }    // Slate
+      ];
+
+      const SPEEDS = {
+        slow: 210,   // ms per tick (very comfortable for reading)
+        normal: 145,
+        fast: 95
+      };
+
+      const GRID_COLS = 20;
+      const GRID_ROWS = 15;
+      const STORAGE_KEY = 'italy_history_snake_highscore_v1';
+
+      // --- DOM ELEMENTS ---
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvas-wrapper');
+
+      const startOverlay = document.getElementById('start-overlay');
+      const pauseOverlay = document.getElementById('pause-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+
+      const hudBar = document.getElementById('hud-bar');
+      const hudScore = document.getElementById('hud-score');
+      const hudStreak = document.getElementById('hud-streak');
+      const hudHighScore = document.getElementById('hud-highscore');
+      const hudLives = document.getElementById('hud-lives');
+      const hudProgress = document.getElementById('hud-progress');
+
+      const questionBanner = document.getElementById('question-banner');
+      const qTopicBadge = document.getElementById('q-topic-badge');
+      const qCounter = document.getElementById('q-counter');
+      const qText = document.getElementById('q-text');
+      const optionsLegend = document.getElementById('options-legend');
+      const feedbackToast = document.getElementById('feedback-toast');
+
+      const btnPause = document.getElementById('btn-pause');
+      const btnRestartTop = document.getElementById('btn-restart-top');
+      const btnCheatSheet = document.getElementById('btn-cheat-sheet');
+      const topicSelect = document.getElementById('topic-select');
+      const wrapToggle = document.getElementById('wrap-toggle');
+
+      // AI Modal Elements
+      const aiModal = document.getElementById('ai-modal');
+      const aiErrorBox = document.getElementById('ai-error-box');
+      const aiStatusBox = document.getElementById('ai-status-box');
+      const aiFileInput = document.getElementById('ai-file-input');
+      const aiFileStatus = document.getElementById('ai-file-status');
+      const aiTextInput = document.getElementById('ai-text-input');
+      const aiPromptInput = document.getElementById('ai-prompt-input');
+      const aiQCountSelect = document.getElementById('ai-qcount-select');
+      const aiProviderSelect = document.getElementById('ai-provider-select');
+      const providerGroq = document.getElementById('provider-groq');
+      const providerOpenRouter = document.getElementById('provider-openrouter');
+      const providerCustom = document.getElementById('provider-custom');
+      const groqModelSelect = document.getElementById('groq-model-select');
+      const groqCustomModelInput = document.getElementById('groq-custom-model');
+      const groqApiKeyInput = document.getElementById('groq-api-key');
+      const orModelSelect = document.getElementById('or-model-select');
+      const orApiKeyInput = document.getElementById('or-api-key');
+      const customBaseUrlInput = document.getElementById('custom-base-url');
+      const customModelInput = document.getElementById('custom-model-name');
+      const customApiKeyInput = document.getElementById('custom-api-key');
+      const btnGenerateAI = document.getElementById('btn-generate-ai');
+      const aiSpinner = document.getElementById('ai-spinner');
+      const aiBtnLabel = document.getElementById('ai-btn-label');
+
+      // Default Built-in Study Notes (6 Post-WWI Italy Subtopics)
+      const DEFAULT_NOTES = [
+        {
+          topic: '1. Impact of WWI on Italy',
+          bullets: [
+            'Cost: Over 1.2 million deaths & 148 billion lire spent.',
+            'Split: PSI divided over neutrality vs. intervention; Mussolini expelled for supporting war.',
+            'Veterans: Bitter ex-soldiers, especially elite Arditi, became the backbone of Fascist squads.'
+          ]
+        },
+        {
+          topic: '2. The ‘Mutilated Victory’',
+          bullets: [
+            'Treaty of London (1915): Secret Allied pact promising Trentino, South Tyrol, Istria, Trieste & northern Dalmatia.',
+            '14 Points: US President Woodrow Wilson rejected the secret treaty; Italy denied Fiume & Dalmatia.',
+            'Phrase: Coined by poet Gabriele D’Annunzio.'
+          ]
+        },
+        {
+          topic: '3. Seizure of Fiume',
+          bullets: [
+            'When: September 1919, led by D’Annunzio.',
+            'Force: Marched with 2,000 armed followers (mostly ex-soldiers) and held it for 15 months.',
+            'Impact: Inspired nationalists & exposed Liberal government weakness.'
+          ]
+        },
+        {
+          topic: '4. Economic Challenges',
+          bullets: [
+            'Crisis: High unemployment, inflation, massive war debt & July 1919 anti-rationing protests.',
+            'Nitti: PM Francesco Saverio Nitti’s “consume less and produce more” failed; Keynes called Italy “a hopeless case.”',
+            'Tax blocked: Filippo Meda’s capital tax was blocked by elites; national loans worsened inflation.'
+          ]
+        },
+        {
+          topic: '5. Government Instability',
+          bullets: [
+            'Divided Liberals: Split between Giolitti’s supporters and conservatives.',
+            'Nov 1919 Election: Proportional representation ended Liberal majority; PSI won 32%, Catholic PPI won 20.5% (100 seats).',
+            'Result: Parliamentary deadlock & weak coalitions.'
+          ]
+        },
+        {
+          topic: '6. Biennio Rosso (1919–20)',
+          bullets: [
+            'Meaning: “Two Red Years” of mass strikes, land & factory occupations (e.g., Milan, Sept 1920).',
+            'Reaction: Fear of Bolshevik revolution led industrialists, landowners & middle class to fund Mussolini’s Blackshirts (squadrismo).'
+          ]
+        }
+      ];
+
+      // Active deck state (defaults to built-in Post-WWI Italy)
+      let currentDeckTitle = 'Post-WWI Italy: History Snake (1919–1922)';
+      let activeQuestionBank = QUESTION_BANK.slice();
+      let activeStudyNotes = DEFAULT_NOTES.slice();
+      let uploadedFileText = '';
+      let isPaused = false;
+      let wasPlayingBeforeModal = false;
+
+      // --- GAME STATE ---
+      let state = 'START'; // START | PLAYING | PAUSED | GAMEOVER
+      let snake = [];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let answerTiles = []; // { x, y, optIndex }
+
+      let score = 0;
+      let streak = 0;
+      let highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+      let lives = 3;
+      let selectedSpeed = 'slow';
+      let wrapWalls = true;
+
+      let activePool = [];
+      let currentQIndex = 0;
+      let currentQuestion = null;
+      let masteredSet = new Set();
+      let attemptsCount = 0;
+      let correctCount = 0;
+      let missedQuestions = []; // { question, correctAnswer, fact }
+
+      let flashColor = null;
+      let flashTimer = 0;
+      let toastTimeout = null;
+
+      let lastFrameTime = 0;
+      let moveAccumulator = 0;
+      let animFrameId = null;
+      let cellW = 30;
+      let cellH = 30;
+
+      // --- UTILITY ---
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cellW = rect.width / GRID_COLS;
+        cellH = rect.height / GRID_ROWS;
+        draw();
+      }
+
+      // --- AUDIO (Subtle Web Audio feedback, no external files) ---
+      let audioCtx = null;
+      function playTone(type) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+
+          if (type === 'correct') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.08);
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === 'victory') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            osc.frequency.setValueAtTime(1046.5, now + 0.3);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.start(now);
+            osc.stop(now + 0.55);
+          }
+        } catch (_) {
+          // Ignore audio errors gracefully
+        }
+      }
+
+      // --- UI UPDATES ---
+      function showToast(message, isCorrect) {
+        if (toastTimeout) clearTimeout(toastTimeout);
+        feedbackToast.textContent = message;
+        feedbackToast.className = isCorrect
+          ? 'rounded-xl px-4 py-2.5 mb-3 text-xs sm:text-sm font-medium toast-anim border bg-lime-950/90 border-lime-500 text-lime-100'
+          : 'rounded-xl px-4 py-2.5 mb-3 text-xs sm:text-sm font-medium toast-anim border bg-rose-950/90 border-rose-500 text-rose-100';
+        feedbackToast.classList.remove('hidden');
+
+        toastTimeout = setTimeout(() => {
+          feedbackToast.classList.add('hidden');
+        }, 4200);
+      }
+
+      function updateHUD() {
+        hudScore.textContent = String(score);
+        hudStreak.textContent = streak > 0 ? `${streak}x` : '0x';
+        hudHighScore.textContent = String(highScore);
+        hudLives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+        hudProgress.textContent = `${masteredSet.size} / ${activePool.length}`;
+      }
+
+      function renderLegend() {
+        if (!currentQuestion) return;
+        optionsLegend.innerHTML = '';
+        currentQuestion.options.forEach((optText, idx) => {
+          const style = OPTION_STYLES[idx];
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3 bg-stone-900/90 border border-stone-700/80 rounded-xl p-2.5';
+          row.innerHTML = `
+            <span class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm border border-white/25 ${style.badgeBg} ${style.badgeText}">
+              ${style.letter}
+            </span>
+            <span class="text-xs sm:text-sm text-stone-100 font-medium leading-snug">${optText}</span>
+          `;
+          optionsLegend.appendChild(row);
+        });
+      }
+
+      function spawnAnswerTiles() {
+        answerTiles = [];
+        const occupied = new Set(snake.map(s => `${s.x},${s.y}`));
+        // Also avoid spawning directly on top of the snake's very next head position
+        const headNextX = (snake[0].x + dir.x + GRID_COLS) % GRID_COLS;
+        const headNextY = (snake[0].y + dir.y + GRID_ROWS) % GRID_ROWS;
+        occupied.add(`${headNextX},${headNextY}`);
+
+        for (let i = 0; i < currentQuestion.options.length; i++) {
+          let tries = 0;
+          let x, y;
+          do {
+            x = Math.floor(Math.random() * GRID_COLS);
+            y = Math.floor(Math.random() * GRID_ROWS);
+            tries++;
+          } while (occupied.has(`${x},${y}`) && tries < 200);
+          occupied.add(`${x},${y}`);
+          answerTiles.push({ x, y, optIndex: i });
+        }
+      }
+
+      function loadQuestion(index) {
+        if (index >= activePool.length) {
+          endGame(true, 'You mastered every question in this topic!');
+          return;
+        }
+        currentQIndex = index;
+        currentQuestion = activePool[currentQIndex];
+
+        qTopicBadge.textContent = currentQuestion.topic;
+        qCounter.textContent = `Question ${currentQIndex + 1} of ${activePool.length}`;
+        qText.textContent = currentQuestion.question;
+
+        renderLegend();
+        spawnAnswerTiles();
+        updateHUD();
+      }
+
+      // --- GAME LIFECYCLE ---
+      function renderStudyNotes() {
+        const grid = document.getElementById('notes-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        activeStudyNotes.forEach(section => {
+          const card = document.createElement('div');
+          card.className = 'bg-stone-900 border border-stone-700 rounded-xl p-3';
+          const title = document.createElement('h3');
+          title.className = 'font-serif-display text-sm font-bold text-amber-400 mb-1';
+          title.textContent = section.topic || 'Topic Notes';
+          const ul = document.createElement('ul');
+          ul.className = 'list-disc pl-4 space-y-1 text-stone-300';
+          (section.bullets || []).forEach(b => {
+            const li = document.createElement('li');
+            li.textContent = b;
+            ul.appendChild(li);
+          });
+          card.appendChild(title);
+          card.appendChild(ul);
+          grid.appendChild(card);
+        });
+      }
+
+      function populateTopicDropdown() {
+        const uniqueTopics = [];
+        activeQuestionBank.forEach(q => {
+          if (q.topic && !uniqueTopics.includes(q.topic)) uniqueTopics.push(q.topic);
+        });
+        topicSelect.innerHTML = '';
+        const allOpt = document.createElement('option');
+        allOpt.value = 'ALL';
+        allOpt.textContent = `All ${uniqueTopics.length} Topics (${activeQuestionBank.length} Questions)`;
+        topicSelect.appendChild(allOpt);
+        uniqueTopics.forEach((t, idx) => {
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = `${idx + 1}. ${t}`;
+          topicSelect.appendChild(opt);
+        });
+      }
+
+      function startGame() {
+        const chosenTopic = topicSelect.value;
+        wrapWalls = wrapToggle.checked;
+
+        const filtered = chosenTopic === 'ALL'
+          ? activeQuestionBank
+          : activeQuestionBank.filter(q => q.topic === chosenTopic);
+
+        activePool = shuffle(filtered);
+        masteredSet = new Set();
+        missedQuestions = [];
+        attemptsCount = 0;
+        correctCount = 0;
+        score = 0;
+        streak = 0;
+        lives = 3;
+        flashColor = null;
+        flashTimer = 0;
+        isPaused = false;
+        wasPlayingBeforeModal = false;
+
+        // Initial snake in the center-left
+        snake = [
+          { x: 6, y: 7 },
+          { x: 5, y: 7 },
+          { x: 4, y: 7 }
+        ];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        moveAccumulator = 0;
+
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        aiModal.classList.add('hidden');
+        feedbackToast.classList.add('hidden');
+
+        hudBar.classList.remove('hidden');
+        questionBanner.classList.remove('hidden');
+        btnPause.classList.remove('hidden');
+        btnPause.textContent = 'Pause';
+        btnRestartTop.classList.remove('hidden');
+
+        state = 'PLAYING';
+        loadQuestion(0);
+        resizeCanvas();
+        lastFrameTime = performance.now();
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrameId = requestAnimationFrame(gameLoop);
+      }
+
+      function pauseGame(showNotes) {
+        if (state !== 'PLAYING') return;
+        isPaused = true;
+        state = 'PAUSED';
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        document.getElementById('notes-overlay-title').textContent = showNotes
+          ? 'Paused — Quick Study Notes'
+          : 'Game Paused';
+        document.getElementById('notes-overlay-subtitle').textContent =
+          `Review ${activeStudyNotes.length} topic summaries before resuming.`;
+        document.getElementById('btn-resume').textContent = 'Resume Game';
+        renderStudyNotes();
+        pauseOverlay.classList.remove('hidden');
+        btnPause.textContent = 'Resume';
+      }
+
+      function resumeGame() {
+        // If notes overlay was opened from Start or Game Over, just close it cleanly
+        if (state === 'START' || state === 'GAMEOVER') {
+          pauseOverlay.classList.add('hidden');
+          return;
+        }
+        if (state !== 'PAUSED' && !isPaused) return;
+        isPaused = false;
+        state = 'PLAYING';
+        pauseOverlay.classList.add('hidden');
+        btnPause.textContent = 'Pause';
+        // Reset direction queue and delta accumulator so snake moves smoothly immediately
+        nextDir = { ...dir };
+        moveAccumulator = 0;
+        lastFrameTime = performance.now();
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrameId = requestAnimationFrame(gameLoop);
+      }
+
+      function togglePause() {
+        if (state === 'PLAYING') {
+          pauseGame(true);
+        } else if (state === 'PAUSED' || isPaused) {
+          resumeGame();
+        }
+      }
+
+      function openMenu() {
+        state = 'START';
+        isPaused = false;
+        wasPlayingBeforeModal = false;
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        startOverlay.classList.remove('hidden');
+        pauseOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        aiModal.classList.add('hidden');
+        hudBar.classList.add('hidden');
+        questionBanner.classList.add('hidden');
+        feedbackToast.classList.add('hidden');
+        btnPause.classList.add('hidden');
+        btnRestartTop.classList.add('hidden');
+        optionsLegend.innerHTML = '<p class="text-xs text-stone-400 italic">Start the game to view your A, B, C, and D answer choices here.</p>';
+        draw();
+      }
+
+      function endGame(isVictory, reason) {
+        state = 'GAMEOVER';
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem(STORAGE_KEY, String(highScore));
+        }
+        updateHUD();
+
+        if (isVictory) playTone('victory');
+
+        const accuracy = attemptsCount > 0 ? Math.round((correctCount / attemptsCount) * 100) : 0;
+        document.getElementById('end-eyebrow').textContent = isVictory ? 'Topic Mastered' : 'Game Over';
+        document.getElementById('end-title').textContent = isVictory ? 'Victory! Excellent History Knowledge' : 'Run Ended';
+        document.getElementById('end-reason').textContent = reason;
+        document.getElementById('end-score').textContent = String(score);
+        document.getElementById('end-accuracy').textContent = `${accuracy}%`;
+        document.getElementById('end-mastered').textContent = `${masteredSet.size}/${activePool.length}`;
+
+        const missedList = document.getElementById('missed-list');
+        if (missedQuestions.length === 0) {
+          missedList.innerHTML = '<p class="text-lime-400 font-medium">No mistakes made! You nailed every question.</p>';
+        } else {
+          // Deduplicate by question text
+          const seen = new Set();
+          missedList.innerHTML = '';
+          missedQuestions.forEach(item => {
+            if (seen.has(item.question)) return;
+            seen.add(item.question);
+            const div = document.createElement('div');
+            div.className = 'p-2 rounded-lg bg-stone-950/70 border border-stone-800';
+            div.innerHTML = `
+              <div class="font-semibold text-stone-100">${item.question}</div>
+              <div class="text-amber-400 mt-0.5">Correct: ${item.correctAnswer}</div>
+            `;
+            missedList.appendChild(div);
+          });
+        }
+
+        gameoverOverlay.classList.remove('hidden');
+      }
+
+      // --- UPDATE TICK ---
+      function stepSnake() {
+        dir = { ...nextDir };
+        let headX = snake[0].x + dir.x;
+        let headY = snake[0].y + dir.y;
+
+        // Wall collision check
+        if (wrapWalls) {
+          if (headX < 0) headX = GRID_COLS - 1;
+          if (headX >= GRID_COLS) headX = 0;
+          if (headY < 0) headY = GRID_ROWS - 1;
+          if (headY >= GRID_ROWS) headY = 0;
+        } else {
+          if (headX < 0 || headX >= GRID_COLS || headY < 0 || headY >= GRID_ROWS) {
+            playTone('wrong');
+            endGame(false, 'You collided with the wall. (Tip: Enable Wrap-around Walls for relaxed study mode!)');
+            return;
+          }
+        }
+
+        // Self collision check
+        for (let i = 0; i < snake.length; i++) {
+          if (snake[i].x === headX && snake[i].y === headY) {
+            playTone('wrong');
+            endGame(false, 'You ran into yourself!');
+            return;
+          }
+        }
+
+        snake.unshift({ x: headX, y: headY });
+
+        // Check if head landed on an answer tile
+        const hitIdx = answerTiles.findIndex(t => t.x === headX && t.y === headY);
+        if (hitIdx !== -1) {
+          const tile = answerTiles[hitIdx];
+          attemptsCount++;
+
+          if (tile.optIndex === currentQuestion.correct) {
+            // CORRECT ANSWER
+            correctCount++;
+            streak++;
+            const gained = 10 * streak;
+            score += gained;
+            if (score > highScore) {
+              highScore = score;
+              localStorage.setItem(STORAGE_KEY, String(highScore));
+            }
+            masteredSet.add(currentQIndex);
+            flashColor = 'rgba(101, 163, 13, 0.35)';
+            flashTimer = 0.25;
+            playTone('correct');
+            showToast(`Correct! (+${gained} pts) — ${currentQuestion.fact}`, true);
+
+            // Keep tail (snake grows by 1) and move to next question
+            loadQuestion(currentQIndex + 1);
+          } else {
+            // WRONG ANSWER
+            snake.pop(); // Don't grow
+            streak = 0;
+            lives--;
+            flashColor = 'rgba(190, 18, 60, 0.4)';
+            flashTimer = 0.3;
+            playTone('wrong');
+
+            const correctAns = currentQuestion.options[currentQuestion.correct];
+            missedQuestions.push({
+              question: currentQuestion.question,
+              correctAnswer: correctAns,
+              fact: currentQuestion.fact
+            });
+
+            if (lives <= 0) {
+              updateHUD();
+              endGame(false, `Out of lives! Correct answer was: "${correctAns}"`);
+              return;
+            }
+
+            showToast(`Not quite! Streak reset. Hint: The answer is ${OPTION_STYLES[currentQuestion.correct].letter} (${correctAns}).`, false);
+            // Remove the wrong tile so player can try the remaining options
+            answerTiles.splice(hitIdx, 1);
+            updateHUD();
+          }
+        } else {
+          // Normal move: pop tail
+          snake.pop();
+        }
+      }
+
+      // --- RENDER ---
+      function drawRoundedRect(x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function draw() {
+        const width = GRID_COLS * cellW;
+        const height = GRID_ROWS * cellH;
+
+        // Warm dark charcoal/parchment grid background
+        ctx.fillStyle = '#231f1d';
+        ctx.fillRect(0, 0, width, height);
+
+        // Subtle checkerboard grid
+        for (let r = 0; r < GRID_ROWS; r++) {
+          for (let c = 0; c < GRID_COLS; c++) {
+            if ((r + c) % 2 === 0) {
+              ctx.fillStyle = 'rgba(245, 240, 230, 0.03)';
+              ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+            }
+          }
+        }
+
+        // Grid border indicator for wrap-around vs solid wall
+        ctx.strokeStyle = wrapWalls ? 'rgba(217, 119, 6, 0.3)' : 'rgba(190, 18, 60, 0.7)';
+        ctx.lineWidth = wrapWalls ? 2 : 4;
+        ctx.strokeRect(1, 1, width - 2, height - 2);
+
+        // Draw Answer Tiles (A, B, C, D)
+        answerTiles.forEach(tile => {
+          const style = OPTION_STYLES[tile.optIndex];
+          const px = tile.x * cellW;
+          const py = tile.y * cellH;
+          const pad = Math.min(cellW, cellH) * 0.1;
+
+          // Glow effect
+          ctx.save();
+          ctx.shadowColor = style.border;
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = style.bg;
+          drawRoundedRect(px + pad, py + pad, cellW - pad * 2, cellH - pad * 2, 8);
+          ctx.fill();
+          ctx.restore();
+
+          // Tile border
+          ctx.strokeStyle = style.border;
+          ctx.lineWidth = 2;
+          drawRoundedRect(px + pad, py + pad, cellW - pad * 2, cellH - pad * 2, 8);
+          ctx.stroke();
+
+          // Letter label
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.max(11, Math.floor(Math.min(cellW, cellH) * 0.52))}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(style.letter, px + cellW / 2, py + cellH / 2 + 1);
+        });
+
+        // Draw Snake
+        snake.forEach((seg, index) => {
+          const px = seg.x * cellW;
+          const py = seg.y * cellH;
+          const pad = index === 0 ? 1.5 : 2.5;
+
+          if (index === 0) {
+            // Head: Warm gold
+            ctx.fillStyle = '#f59e0b';
+            drawRoundedRect(px + pad, py + pad, cellW - pad * 2, cellH - pad * 2, 7);
+            ctx.fill();
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Eyes based on direction
+            const eyeSize = Math.max(2, Math.min(cellW, cellH) * 0.11);
+            ctx.fillStyle = '#1c1917';
+            const cx = px + cellW / 2;
+            const cy = py + cellH / 2;
+            const off = Math.min(cellW, cellH) * 0.18;
+            if (dir.x === 1) {
+              ctx.beginPath();
+              ctx.arc(cx + off, cy - off, eyeSize, 0, Math.PI * 2);
+              ctx.arc(cx + off, cy + off, eyeSize, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (dir.x === -1) {
+              ctx.beginPath();
+              ctx.arc(cx - off, cy - off, eyeSize, 0, Math.PI * 2);
+              ctx.arc(cx - off, cy + off, eyeSize, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (dir.y === -1) {
+              ctx.beginPath();
+              ctx.arc(cx - off, cy - off, eyeSize, 0, Math.PI * 2);
+              ctx.arc(cx + off, cy - off, eyeSize, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.beginPath();
+              ctx.arc(cx - off, cy + off, eyeSize, 0, Math.PI * 2);
+              ctx.arc(cx + off, cy + off, eyeSize, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            // Body: Parchment-gold gradient fade
+            const shade = Math.max(0.45, 1 - index * 0.03);
+            ctx.fillStyle = `rgba(217, 119, 6, ${shade})`;
+            drawRoundedRect(px + pad, py + pad, cellW - pad * 2, cellH - pad * 2, 6);
+            ctx.fill();
+          }
+        });
+
+        // Confirmation / Error flash overlay
+        if (flashTimer > 0 && flashColor) {
+          ctx.fillStyle = flashColor;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      // --- MAIN LOOP (60fps canvas + fixed snake step) ---
+      function gameLoop(now) {
+        if (state !== 'PLAYING' || isPaused) {
+          animFrameId = null;
+          draw();
+          return;
+        }
+
+        const dt = Math.min(100, Math.max(0, now - lastFrameTime));
+        lastFrameTime = now;
+
+        if (flashTimer > 0) {
+          flashTimer = Math.max(0, flashTimer - dt / 1000);
+        }
+
+        moveAccumulator += dt;
+        const stepMs = SPEEDS[selectedSpeed] || SPEEDS.slow;
+        while (moveAccumulator >= stepMs) {
+          moveAccumulator -= stepMs;
+          stepSnake();
+          if (state !== 'PLAYING' || isPaused) break;
+        }
+
+        draw();
+        if (state === 'PLAYING' && !isPaused) {
+          animFrameId = requestAnimationFrame(gameLoop);
+        }
+      }
+
+      // --- AI MODAL & FILE EXTRACTION ---
+      function openAIModal() {
+        if (!aiModal) return;
+        if (aiErrorBox) aiErrorBox.classList.add('hidden');
+        if (aiStatusBox) aiStatusBox.classList.add('hidden');
+        if (state === 'PLAYING') {
+          wasPlayingBeforeModal = true;
+          isPaused = true;
+          state = 'PAUSED';
+          if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+          }
+          if (btnPause) btnPause.textContent = 'Resume';
+        } else {
+          wasPlayingBeforeModal = false;
+        }
+        aiModal.style.zIndex = '9999';
+        aiModal.style.display = 'flex';
+        aiModal.classList.remove('hidden');
+      }
+
+      function closeAIModal() {
+        if (!aiModal) return;
+        aiModal.classList.add('hidden');
+        aiModal.style.display = '';
+        if (wasPlayingBeforeModal) {
+          wasPlayingBeforeModal = false;
+          resumeGame();
+        }
+      }
+
+      function setAIError(msg) {
+        aiStatusBox.classList.add('hidden');
+        aiErrorBox.textContent = msg;
+        aiErrorBox.classList.remove('hidden');
+      }
+
+      function setAIStatus(msg) {
+        aiErrorBox.classList.add('hidden');
+        aiStatusBox.textContent = msg;
+        aiStatusBox.classList.remove('hidden');
+      }
+
+      async function extractPdfText(file) {
+        // Dynamically load PDF.js from CDN if not already loaded
+        if (!window.pdfjsLib) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('Could not load PDF.js from CDN.'));
+            document.head.appendChild(script);
+          });
+        }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const pageStr = content.items.map(item => item.str).join(' ');
+          fullText += pageStr + '\n\n';
+        }
+        return fullText.trim();
+      }
+
+      aiFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) {
+          uploadedFileText = '';
+          aiFileStatus.textContent = 'No file uploaded yet. You can also paste text below.';
+          return;
+        }
+        aiFileStatus.textContent = `Reading "${file.name}"...`;
+        try {
+          if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+            uploadedFileText = await extractPdfText(file);
+          } else {
+            uploadedFileText = await file.text();
+          }
+          aiFileStatus.textContent = `Loaded "${file.name}" — extracted ${uploadedFileText.length.toLocaleString()} characters.`;
+          aiFileStatus.className = 'text-[11px] text-lime-400 mt-1.5';
+        } catch (err) {
+          uploadedFileText = '';
+          aiFileStatus.textContent = `Could not extract text: ${err.message}. Try pasting text directly below.`;
+          aiFileStatus.className = 'text-[11px] text-rose-400 mt-1.5';
+        }
+      });
+
+      aiProviderSelect.addEventListener('change', () => {
+        providerGroq.classList.add('hidden');
+        providerOpenRouter.classList.add('hidden');
+        providerCustom.classList.add('hidden');
+
+        if (aiProviderSelect.value === 'groq') {
+          providerGroq.classList.remove('hidden');
+        } else if (aiProviderSelect.value === 'openrouter') {
+          providerOpenRouter.classList.remove('hidden');
+        } else {
+          providerCustom.classList.remove('hidden');
+        }
+      });
+
+      function extractJsonFromText(raw) {
+        if (!raw) throw new Error('AI returned an empty response.');
+        let cleaned = raw.trim();
+        // Strip markdown ```json ... ``` fences if present
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+          cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+        }
+        return JSON.parse(cleaned);
+      }
+
+      async function handleGenerateAI() {
+        const pasted = aiTextInput.value.trim();
+        const sourceText = [uploadedFileText, pasted].filter(Boolean).join('\n\n').slice(0, 18000);
+        const userPrompt = aiPromptInput.value.trim() || 'Focus on key dates, causes, and exam definitions.';
+        const qCount = parseInt(aiQCountSelect.value, 10) || 12;
+
+        if (!sourceText) {
+          setAIError('Please upload a file (.txt, .md, .csv, .pdf) or paste some study notes first.');
+          return;
+        }
+
+        const provider = aiProviderSelect.value;
+        let endpoint = '';
+        let model = '';
+        let apiKey = '';
+        const headers = { 'Content-Type': 'application/json' };
+        let useJsonMode = false;
+
+        if (provider === 'groq') {
+          endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+          model = groqCustomModelInput.value.trim() || groqModelSelect.value;
+          apiKey = groqApiKeyInput.value.trim();
+          if (!apiKey) {
+            setAIError('Please enter your Groq API key (starts with gsk_...). You can get one free at console.groq.com/keys.');
+            return;
+          }
+          localStorage.setItem('history_snake_groq_key', apiKey);
+          headers['Authorization'] = `Bearer ${apiKey}`;
+          useJsonMode = true;
+        } else if (provider === 'openrouter') {
+          endpoint = 'https://openrouter.ai/api/v1/chat/completions';
+          model = orModelSelect.value;
+          apiKey = orApiKeyInput.value.trim();
+          if (!apiKey) {
+            setAIError('Please enter your OpenRouter API key. It is stored only in your browser localStorage.');
+            return;
+          }
+          localStorage.setItem('history_snake_or_key', apiKey);
+          headers['Authorization'] = `Bearer ${apiKey}`;
+          headers['HTTP-Referer'] = window.location.href;
+          headers['X-Title'] = 'Post-WWI Italy History Snake';
+        } else {
+          endpoint = customBaseUrlInput.value.trim();
+          model = customModelInput.value.trim();
+          apiKey = customApiKeyInput.value.trim();
+          if (!endpoint || !model) {
+            setAIError('Please enter both a Base URL and a Model Name for your custom endpoint.');
+            return;
+          }
+          if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+          useJsonMode = true;
+        }
+
+        const systemPrompt =
+          'You are an educational quiz generator. Return ONLY valid raw JSON (no markdown fences, no commentary) matching this exact schema:\n' +
+          '{\n' +
+          '  "title": "Short Deck Title",\n' +
+          '  "topics": ["Topic 1", "Topic 2"],\n' +
+          '  "notes": [{ "topic": "Topic 1", "bullets": ["Key fact 1", "Key fact 2"] }],\n' +
+          '  "questions": [{ "topic": "Topic 1", "question": "Clear question?", "options": ["Option A", "Option B", "Option C", "Option D"], "answer": 0, "fact": "One-sentence explanation shown after answering." }]\n' +
+          '}\n' +
+          'Rules: "answer" must be an integer 0, 1, 2, or 3 matching the correct option index. Every question must have exactly 4 distinct options.';
+
+        const userMessage =
+          `Generate exactly ${qCount} multiple-choice questions and concise study notes based on the material below.\n` +
+          `User Focus: ${userPrompt}\n\n` +
+          `Source Material:\n${sourceText}`;
+
+        btnGenerateAI.disabled = true;
+        aiSpinner.classList.remove('hidden');
+        aiBtnLabel.textContent = 'Generating...';
+        setAIStatus(`Calling ${model}... this may take 10–25 seconds.`);
+
+        try {
+          const requestPayload = {
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userMessage }
+            ],
+            temperature: 0.4
+          };
+
+          if (useJsonMode) {
+            requestPayload.response_format = { type: 'json_object' };
+          }
+
+          let response = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(requestPayload)
+          });
+
+          // Fallback: if a model rejects response_format: { type: "json_object" }, retry without it
+          if (!response.ok && useJsonMode && response.status === 400) {
+            const firstErr = await response.text().catch(() => '');
+            if (/response_format|json_object/i.test(firstErr)) {
+              delete requestPayload.response_format;
+              response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(requestPayload)
+              });
+            } else {
+              throw new Error(`HTTP ${response.status}: ${firstErr.slice(0, 220) || response.statusText}`);
+            }
+          }
+
+          if (!response.ok) {
+            const errText = await response.text().catch(() => '');
+            throw new Error(`HTTP ${response.status}: ${errText.slice(0, 220) || response.statusText}`);
+          }
+
+          const data = await response.json();
+          const content = data?.choices?.[0]?.message?.content;
+          const parsed = extractJsonFromText(content);
+
+          if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+            throw new Error('The AI response did not include a valid "questions" array.');
+          }
+
+          const normalizedQuestions = parsed.questions
+            .filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4)
+            .map(q => ({
+              topic: String(q.topic || 'General'),
+              question: String(q.question),
+              options: q.options.map(o => String(o)),
+              correct: Math.min(3, Math.max(0, parseInt(q.answer ?? q.correct ?? 0, 10) || 0)),
+              fact: String(q.fact || 'Correct!')
+            }));
+
+          if (normalizedQuestions.length === 0) {
+            throw new Error('No valid 4-option questions could be parsed from the AI output.');
+          }
+
+          activeQuestionBank = normalizedQuestions;
+          activeStudyNotes = Array.isArray(parsed.notes) && parsed.notes.length > 0
+            ? parsed.notes
+            : [{ topic: parsed.title || 'Custom Notes', bullets: ['Review each question carefully as you play!'] }];
+          currentDeckTitle = parsed.title || 'Custom AI Study Deck';
+
+          populateTopicDropdown();
+          renderStudyNotes();
+          document.querySelector('header h1').innerHTML = `${currentDeckTitle}: <span class="text-amber-500">History Snake</span>`;
+
+          wasPlayingBeforeModal = false;
+          aiModal.classList.add('hidden');
+          startGame();
+        } catch (err) {
+          let hint = '';
+          if (err.message.includes('Failed to fetch')) {
+            hint = ' (Tip: Check your internet connection, API endpoint URL, or CORS settings if using a local Ollama server.)';
+          }
+          setAIError(`Generation failed: ${err.message}${hint}`);
+        } finally {
+          btnGenerateAI.disabled = false;
+          aiSpinner.classList.add('hidden');
+          aiBtnLabel.textContent = 'Generate Game & Notes';
+        }
+      }
+
+      function resetToItalyDeck() {
+        activeQuestionBank = QUESTION_BANK.slice();
+        activeStudyNotes = DEFAULT_NOTES.slice();
+        currentDeckTitle = 'Post-WWI Italy: History Snake (1919–1922)';
+        document.querySelector('header h1').innerHTML = 'Italy After WWI: <span class="text-amber-500">History Snake</span>';
+        populateTopicDropdown();
+        renderStudyNotes();
+        setAIStatus('Restored the built-in 18-question Post-WWI Italy (1919–1922) deck!');
+      }
+
+      // --- INPUT HANDLING ---
+      function setDirection(nx, ny) {
+        if (state !== 'PLAYING' || isPaused) return;
+        // Prevent 180-degree reversal
+        if (nx !== 0 && dir.x === -nx) return;
+        if (ny !== 0 && dir.y === -ny) return;
+        nextDir = { x: nx, y: ny };
+      }
+
+      window.addEventListener('keydown', e => {
+        // Don't hijack keys while typing inside inputs/textareas/selects
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+          if (e.code === 'Escape' && !aiModal.classList.contains('hidden')) {
+            closeAIModal();
+          }
+          return;
+        }
+
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+
+        // Escape closes AI modal first, otherwise toggles Pause
+        if (e.code === 'Escape') {
+          if (!aiModal.classList.contains('hidden')) {
+            closeAIModal();
+            return;
+          }
+          if (state === 'PLAYING' || state === 'PAUSED') {
+            togglePause();
+          } else if (!pauseOverlay.classList.contains('hidden')) {
+            pauseOverlay.classList.add('hidden');
+          }
+          return;
+        }
+
+        // P key toggles Pause/Resume
+        if (e.key === 'p' || e.key === 'P') {
+          if (state === 'PLAYING' || state === 'PAUSED') {
+            togglePause();
+          }
+          return;
+        }
+
+        // Spacebar toggles Study Notes overlay (and pauses/resumes)
+        if (e.code === 'Space') {
+          if (!aiModal.classList.contains('hidden')) return;
+          if (state === 'PLAYING' || state === 'PAUSED') {
+            togglePause();
+          } else if (state === 'START') {
+            if (pauseOverlay.classList.contains('hidden')) {
+              document.getElementById('notes-overlay-title').textContent = 'Study Notes';
+              document.getElementById('btn-resume').textContent = 'Close Notes';
+              renderStudyNotes();
+              pauseOverlay.classList.remove('hidden');
+            } else {
+              pauseOverlay.classList.add('hidden');
+            }
+          }
+          return;
+        }
+
+        if (state !== 'PLAYING' || isPaused) return;
+
+        switch (e.key) {
+          case 'ArrowUp':
+          case 'w':
+          case 'W':
+            setDirection(0, -1);
+            break;
+          case 'ArrowDown':
+          case 's':
+          case 'S':
+            setDirection(0, 1);
+            break;
+          case 'ArrowLeft':
+          case 'a':
+          case 'A':
+            setDirection(-1, 0);
+            break;
+          case 'ArrowRight':
+          case 'd':
+          case 'D':
+            setDirection(1, 0);
+            break;
+        }
+      });
+
+      // Touch D-Pad
+      document.getElementById('dpad-up').addEventListener('click', () => setDirection(0, -1));
+      document.getElementById('dpad-down').addEventListener('click', () => setDirection(0, 1));
+      document.getElementById('dpad-left').addEventListener('click', () => setDirection(-1, 0));
+      document.getElementById('dpad-right').addEventListener('click', () => setDirection(1, 0));
+
+      // Buttons
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      document.getElementById('btn-play-again').addEventListener('click', startGame);
+      document.getElementById('btn-back-menu').addEventListener('click', openMenu);
+      btnRestartTop.addEventListener('click', openMenu);
+      btnPause.addEventListener('click', togglePause);
+      document.getElementById('btn-resume').addEventListener('click', resumeGame);
+
+      btnCheatSheet.addEventListener('click', () => {
+        if (state === 'PLAYING' || state === 'PAUSED') {
+          togglePause();
+        } else {
+          document.getElementById('notes-overlay-title').textContent = 'Study Notes';
+          document.getElementById('btn-resume').textContent = 'Close Notes';
+          renderStudyNotes();
+          pauseOverlay.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-open-notes-start').addEventListener('click', () => {
+        document.getElementById('notes-overlay-title').textContent = 'Study Notes';
+        document.getElementById('btn-resume').textContent = 'Close Notes';
+        renderStudyNotes();
+        pauseOverlay.classList.remove('hidden');
+      });
+
+      // AI Modal Events
+      document.getElementById('btn-ai-gen').addEventListener('click', openAIModal);
+      document.getElementById('btn-open-ai-start').addEventListener('click', openAIModal);
+      document.getElementById('btn-close-ai').addEventListener('click', closeAIModal);
+      document.getElementById('btn-cancel-ai').addEventListener('click', closeAIModal);
+      document.getElementById('btn-reset-italy').addEventListener('click', resetToItalyDeck);
+      btnGenerateAI.addEventListener('click', handleGenerateAI);
+
+      // Speed Selector Buttons
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSpeed = btn.dataset.speed;
+          document.querySelectorAll('.speed-btn').forEach(b => {
+            b.className = 'speed-btn py-1.5 rounded-lg text-xs font-semibold border border-stone-600 bg-stone-800 text-stone-300 transition';
+          });
+          btn.className = 'speed-btn py-1.5 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-600/30 text-amber-200 transition';
+        });
+      });
+
+      // Initial Setup on Window Load
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = function () {
+        hudHighScore.textContent = String(highScore);
+        // Restore saved API keys if present
+        const savedGroqKey = localStorage.getItem('history_snake_groq_key');
+        if (savedGroqKey) groqApiKeyInput.value = savedGroqKey;
+        const savedOrKey = localStorage.getItem('history_snake_or_key');
+        if (savedOrKey) orApiKeyInput.value = savedOrKey;
+        populateTopicDropdown();
+        renderStudyNotes();
+        resizeCanvas();
+      };
+    })();
+  </script>
+</body>
+</html>
