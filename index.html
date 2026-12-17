@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>History Snake — Cambridge Zone 3 Revision</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,6 +131,8 @@
     .toast-anim {
       animation: toastFadeIn 0.2s ease-out;
     }
+    :focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .toast-anim { animation: none; } }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -142,7 +144,7 @@
     <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div>
         <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-400">
-          <span>Cambridge Zone 3 • 0470 • 0460 • 9609 • 9626 • 9489</span>
+          <span>Cambridge Zone 3 • IGCSE • O Level • AS &amp; A Level</span>
         </div>
         <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100 leading-tight">
           History <span class="text-amber-500">Snake</span>
@@ -153,6 +155,9 @@
       <div class="flex items-center gap-2">
         <button id="btn-ai-gen" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-stone-950 shadow-md transition flex items-center gap-1.5" title="Generate topics, questions & notes with AI">
           <span>AI Generator</span>
+        </button>
+        <button id="btn-leaderboard" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition" title="View high scores">
+          <span>🏆 Leaderboard</span>
         </button>
         <button id="btn-cheat-sheet" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition flex items-center gap-1.5" title="Pause & Open Study Notes (Space)">
           <span>Study Notes</span>
@@ -230,6 +235,11 @@
 
               <!-- Options Grid -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-4">
+                <div class="sm:col-span-2 bg-stone-900/90 border border-stone-700 rounded-xl p-3">
+                  <label for="player-username-input" class="block text-[11px] font-semibold uppercase tracking-wider text-amber-400 mb-1">Player Username</label>
+                  <input id="player-username-input" type="text" maxlength="24" autocomplete="nickname" placeholder="Enter your name or gamertag (e.g., Thandiwe)"
+                    class="w-full bg-stone-800 border border-stone-600 rounded-lg px-2.5 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500" />
+                </div>
                 <div class="bg-stone-900/90 border border-stone-700 rounded-xl p-3">
                   <label for="topic-select" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Topic Filter</label>
                   <select id="topic-select" class="w-full bg-stone-800 border border-stone-600 rounded-lg px-2.5 py-1.5 text-sm text-stone-100 focus:outline-none focus:border-amber-500">
@@ -326,12 +336,16 @@
               <div id="missed-list" class="space-y-2 text-xs text-stone-200"></div>
             </div>
 
+            <p id="end-lb-note" class="text-center text-[11px] text-stone-400 mb-3"></p>
             <div class="flex flex-wrap gap-2.5 justify-center">
               <button id="btn-play-again" class="btn-primary px-6 py-2.5 rounded-xl font-bold text-sm">
                 Play Again
               </button>
               <button id="btn-back-menu" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
                 Change Topic
+              </button>
+              <button id="btn-end-leaderboard" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+                🏆 Leaderboard
               </button>
             </div>
           </div>
@@ -421,21 +435,69 @@
         </div>
 
         <!-- Custom Prompt + Subject Code + Question Count -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
             <label for="ai-subject-select" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
               3. Subject Code
             </label>
             <select id="ai-subject-select" class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500">
-              <option value="9489" selected>9489 History (AS/A)</option>
-              <option value="0470">0470 History (IGCSE)</option>
-              <option value="0460">0460 Geography (IGCSE)</option>
-              <option value="9609">9609 Business (AS/A)</option>
-              <option value="9626">9626 IT (AS/A)</option>
-              <option value="OTHER">Other Cambridge</option>
+              <optgroup label="History &amp; Humanities">
+                <option value="9489" selected>9489 — History (AS/A Level)</option>
+                <option value="0470">0470 — History (IGCSE)</option>
+                <option value="2147">2147 — History (O Level)</option>
+                <option value="0460">0460 — Geography (IGCSE)</option>
+                <option value="2217">2217 — Geography (O Level)</option>
+                <option value="9696">9696 — Geography (AS/A Level)</option>
+                <option value="0495">0495 — Sociology (IGCSE)</option>
+                <option value="9699">9699 — Sociology (AS/A Level)</option>
+              </optgroup>
+              <optgroup label="Business, Economics &amp; Accounting">
+                <option value="9609">9609 — Business (AS/A Level)</option>
+                <option value="0450">0450 — Business Studies (IGCSE)</option>
+                <option value="7115">7115 — Business Studies (O Level)</option>
+                <option value="0455">0455 — Economics (IGCSE)</option>
+                <option value="2281">2281 — Economics (O Level)</option>
+                <option value="9708">9708 — Economics (AS/A Level)</option>
+                <option value="0452">0452 — Accounting (IGCSE)</option>
+                <option value="7707">7707 — Accounting (O Level)</option>
+                <option value="9706">9706 — Accounting (AS/A Level)</option>
+              </optgroup>
+              <optgroup label="Mathematics">
+                <option value="0580">0580 — Mathematics (IGCSE)</option>
+                <option value="0606">0606 — Additional Mathematics (IGCSE)</option>
+                <option value="0607">0607 — International Mathematics (IGCSE)</option>
+                <option value="4024">4024 — Mathematics D (O Level)</option>
+                <option value="4037">4037 — Additional Mathematics (O Level)</option>
+                <option value="9709">9709 — Mathematics (AS/A Level)</option>
+                <option value="9231">9231 — Further Mathematics (AS/A Level)</option>
+              </optgroup>
+              <optgroup label="IT &amp; Computer Science">
+                <option value="9626">9626 — Information Technology (AS/A Level)</option>
+                <option value="0417">0417 — ICT (IGCSE)</option>
+                <option value="0478">0478 — Computer Science (IGCSE)</option>
+                <option value="2210">2210 — Computer Science (O Level)</option>
+                <option value="9618">9618 — Computer Science (AS/A Level)</option>
+              </optgroup>
+              <optgroup label="Sciences">
+                <option value="0625">0625 — Physics (IGCSE)</option>
+                <option value="5054">5054 — Physics (O Level)</option>
+                <option value="9702">9702 — Physics (AS/A Level)</option>
+                <option value="0620">0620 — Chemistry (IGCSE)</option>
+                <option value="5070">5070 — Chemistry (O Level)</option>
+                <option value="9701">9701 — Chemistry (AS/A Level)</option>
+                <option value="0610">0610 — Biology (IGCSE)</option>
+                <option value="5090">5090 — Biology (O Level)</option>
+                <option value="9700">9700 — Biology (AS/A Level)</option>
+              </optgroup>
+              <optgroup label="English &amp; Other">
+                <option value="0500">0500 — First Language English (IGCSE)</option>
+                <option value="1123">1123 — English Language (O Level)</option>
+                <option value="9093">9093 — English Language (AS/A Level)</option>
+                <option value="OTHER">OTHER — Custom Cambridge Syllabus</option>
+              </optgroup>
             </select>
           </div>
-          <div class="sm:col-span-2">
+          <div class="sm:col-span-3 sm:order-2">
             <label for="ai-prompt-input" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
               Custom Prompt / Section Focus
             </label>
@@ -444,7 +506,7 @@
               placeholder="e.g., Separate notes by section & focus on dates/causes"
               class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500" />
           </div>
-          <div>
+          <div class="sm:order-1">
             <label for="ai-qcount-select" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
               Questions
             </label>
@@ -575,6 +637,24 @@
     </div>
   </div>
 
+  <!-- LEADERBOARD MODAL -->
+  <div id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="lb-title" class="hidden fixed inset-0 bg-stone-950/90 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-lg dark-card rounded-2xl border border-amber-500/30 p-5 sm:p-6 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-700 pb-3 mb-4">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400">High Scores</p>
+          <h2 id="lb-title" class="font-serif-display text-xl sm:text-2xl font-bold text-stone-100">🏆 Leaderboard</h2>
+        </div>
+        <button id="btn-close-leaderboard" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-sm font-bold" aria-label="Close leaderboard">✕</button>
+      </div>
+      <p id="lb-sync-status" class="text-[11px] text-stone-400 mb-3" aria-live="polite">Loading scores...</p>
+      <div id="leaderboard-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      <div class="mt-4 pt-3 border-t border-stone-700 flex justify-end">
+        <button id="btn-close-leaderboard-bottom" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
      * Post-WWI Italy History Snake (1919–1922)
@@ -582,6 +662,10 @@
      */
     (function () {
       'use strict';
+
+      // localStorage can throw (private mode, sandboxed iframes) — never let it break the game
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* ignore */ } }
 
       // --- QUESTION BANK (18 Questions across 6 Subtopics) ---
       const QUESTION_BANK = [
@@ -742,6 +826,7 @@
       const GRID_ROWS = 15;
       const STORAGE_KEY = 'italy_history_snake_highscore_v1';
       const SAVED_DECKS_KEY = 'history_snake_saved_decks_v1';
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
       // --- DOM ELEMENTS ---
       const canvas = document.getElementById('gameCanvas');
@@ -853,7 +938,7 @@
 
       // Active deck state (defaults to built-in Post-WWI Italy)
       let currentDeckId = 'default-italy';
-      let currentDeckTitle = 'History Snake';
+      let currentDeckTitle = 'Post-WWI Italy';
       let currentSubjectCode = '9489';
       let currentSourceFile = 'Built-in 9489 Notes';
       let activeQuestionBank = QUESTION_BANK.slice();
@@ -866,7 +951,7 @@
 
       function getSavedDecks() {
         try {
-          const raw = localStorage.getItem(SAVED_DECKS_KEY);
+          const raw = safeGet(SAVED_DECKS_KEY);
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
@@ -878,7 +963,7 @@
 
       function saveDecksToStorage(decks) {
         try {
-          localStorage.setItem(SAVED_DECKS_KEY, JSON.stringify(Array.isArray(decks) ? decks : []));
+          safeSet(SAVED_DECKS_KEY, JSON.stringify(Array.isArray(decks) ? decks : []));
         } catch (err) {
           console.warn('Could not save decks to localStorage:', err);
         }
@@ -1032,11 +1117,12 @@
       let snake = [];
       let dir = { x: 1, y: 0 };
       let nextDir = { x: 1, y: 0 };
+      let dirQueue = []; // up to 2 buffered turns so quick key combos aren't dropped
       let answerTiles = []; // { x, y, optIndex }
 
       let score = 0;
       let streak = 0;
-      let highScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+      let highScore = parseInt(safeGet(STORAGE_KEY) || '0', 10) || 0;
       let lives = 3;
       let selectedSpeed = 'slow';
       let wrapWalls = true;
@@ -1200,10 +1286,13 @@
           const style = OPTION_STYLES[idx];
           const item = document.createElement('div');
           item.className = 'flex items-start gap-2.5 p-2.5 rounded-xl bg-stone-900/90 border border-stone-700';
-          item.innerHTML = `
-            <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${style.badgeBg} ${style.badgeText} border border-white/20">${style.letter}</span>
-            <span class="text-xs sm:text-sm text-stone-200 leading-snug pt-0.5">${optText}</span>
-          `;
+          const badge = document.createElement('span');
+          badge.className = `shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${style.badgeBg} ${style.badgeText} border border-white/20`;
+          badge.textContent = style.letter;
+          const label = document.createElement('span');
+          label.className = 'text-xs sm:text-sm text-stone-200 leading-snug pt-0.5';
+          label.textContent = optText;
+          item.append(badge, label);
           optionsLegend.appendChild(item);
         });
       }
@@ -1408,6 +1497,7 @@
       }
 
       function startGame() {
+        saveUsername();
         const chosenTopic = topicSelect.value;
         wrapWalls = wrapToggle.checked;
 
@@ -1436,12 +1526,13 @@
         ];
         dir = { x: 1, y: 0 };
         nextDir = { x: 1, y: 0 };
+        dirQueue = [];
         moveAccumulator = 0;
 
         startOverlay.classList.add('hidden');
         pauseOverlay.classList.add('hidden');
         gameoverOverlay.classList.add('hidden');
-        aiModal.classList.add('hidden');
+        hideModal(aiModal);
         feedbackToast.classList.add('hidden');
 
         hudBar.classList.remove('hidden');
@@ -1490,6 +1581,7 @@
         btnPause.textContent = 'Pause';
         // Reset direction queue and delta accumulator so snake moves smoothly immediately
         nextDir = { ...dir };
+        dirQueue = [];
         moveAccumulator = 0;
         lastFrameTime = performance.now();
         if (animFrameId) cancelAnimationFrame(animFrameId);
@@ -1515,7 +1607,7 @@
         startOverlay.classList.remove('hidden');
         pauseOverlay.classList.add('hidden');
         gameoverOverlay.classList.add('hidden');
-        aiModal.classList.add('hidden');
+        hideModal(aiModal);
         hudBar.classList.add('hidden');
         questionBanner.classList.add('hidden');
         feedbackToast.classList.add('hidden');
@@ -1531,7 +1623,7 @@
 
         if (score > highScore) {
           highScore = score;
-          localStorage.setItem(STORAGE_KEY, String(highScore));
+          safeSet(STORAGE_KEY, String(highScore));
         }
         updateHUD();
 
@@ -1544,6 +1636,9 @@
         document.getElementById('end-score').textContent = String(score);
         document.getElementById('end-accuracy').textContent = `${accuracy}%`;
         document.getElementById('end-mastered').textContent = `${masteredSet.size}/${activePool.length}`;
+        const lbNote = document.getElementById('end-lb-note');
+        if (lbNote) lbNote.textContent = score > 0 ? `Saved to the leaderboard as ${currentPlayerName()}.` : 'Score at least one point to appear on the leaderboard.';
+        submitScore({ score, accuracy });
 
         const missedList = document.getElementById('missed-list');
         if (missedQuestions.length === 0) {
@@ -1557,10 +1652,13 @@
             seen.add(item.question);
             const div = document.createElement('div');
             div.className = 'p-2 rounded-lg bg-stone-950/70 border border-stone-800';
-            div.innerHTML = `
-              <div class="font-semibold text-stone-100">${item.question}</div>
-              <div class="text-amber-400 mt-0.5">Correct: ${item.correctAnswer}</div>
-            `;
+            const q = document.createElement('div');
+            q.className = 'font-semibold text-stone-100';
+            q.textContent = item.question;
+            const ans = document.createElement('div');
+            ans.className = 'text-amber-400 mt-0.5';
+            ans.textContent = `Correct: ${item.correctAnswer}`;
+            div.append(q, ans);
             missedList.appendChild(div);
           });
         }
@@ -1570,6 +1668,7 @@
 
       // --- UPDATE TICK ---
       function stepSnake() {
+        if (dirQueue.length) nextDir = dirQueue.shift();
         dir = { ...nextDir };
         let headX = snake[0].x + dir.x;
         let headY = snake[0].y + dir.y;
@@ -1589,7 +1688,7 @@
         }
 
         // Self collision check
-        for (let i = 0; i < snake.length; i++) {
+        for (let i = 0; i < snake.length - 1; i++) {
           if (snake[i].x === headX && snake[i].y === headY) {
             playTone('wrong');
             endGame(false, 'You ran into yourself!');
@@ -1613,7 +1712,7 @@
             score += gained;
             if (score > highScore) {
               highScore = score;
-              localStorage.setItem(STORAGE_KEY, String(highScore));
+              safeSet(STORAGE_KEY, String(highScore));
             }
             masteredSet.add(currentQIndex);
             flashColor = 'rgba(101, 163, 13, 0.35)';
@@ -1823,35 +1922,33 @@
       }
 
       // --- AI MODAL & FILE EXTRACTION ---
-      function openAIModal() {
-        if (!aiModal) return;
-        if (aiErrorBox) aiErrorBox.classList.add('hidden');
-        if (aiStatusBox) aiStatusBox.classList.add('hidden');
+      function showModal(m) { m.classList.remove('hidden'); m.style.display = 'flex'; m.style.zIndex = '9999'; }
+      function hideModal(m) { m.classList.add('hidden'); m.style.display = ''; }
+      function pauseForModal() {
         if (state === 'PLAYING') {
           wasPlayingBeforeModal = true;
           isPaused = true;
           state = 'PAUSED';
-          if (animFrameId) {
-            cancelAnimationFrame(animFrameId);
-            animFrameId = null;
-          }
+          if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
           if (btnPause) btnPause.textContent = 'Resume';
         } else {
           wasPlayingBeforeModal = false;
         }
-        aiModal.style.zIndex = '9999';
-        aiModal.style.display = 'flex';
-        aiModal.classList.remove('hidden');
+      }
+      function resumeAfterModal() {
+        if (wasPlayingBeforeModal) { wasPlayingBeforeModal = false; resumeGame(); }
+      }
+
+      function openAIModal() {
+        aiErrorBox.classList.add('hidden');
+        aiStatusBox.classList.add('hidden');
+        pauseForModal();
+        showModal(aiModal);
       }
 
       function closeAIModal() {
-        if (!aiModal) return;
-        aiModal.classList.add('hidden');
-        aiModal.style.display = '';
-        if (wasPlayingBeforeModal) {
-          wasPlayingBeforeModal = false;
-          resumeGame();
-        }
+        hideModal(aiModal);
+        resumeAfterModal();
       }
 
       function setAIError(msg) {
@@ -1933,7 +2030,7 @@
 
       function extractJsonFromText(raw) {
         if (!raw) throw new Error('AI returned an empty response.');
-        let cleaned = raw.trim();
+        let cleaned = String(raw).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
         // Strip markdown ```json ... ``` fences if present
         cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
         const firstBrace = cleaned.indexOf('{');
@@ -1944,10 +2041,17 @@
         return JSON.parse(cleaned);
       }
 
+      function parseAnswerIndex(v) {
+        if (typeof v === 'string' && /^[A-D]$/i.test(v.trim())) return v.trim().toUpperCase().charCodeAt(0) - 65;
+        const n = parseInt(v, 10);
+        return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0;
+      }
+
       async function handleGenerateAI() {
         const pasted = aiTextInput.value.trim();
         const sourceText = [uploadedFileText, pasted].filter(Boolean).join('\n\n').slice(0, 18000);
         const subjectCode = aiSubjectSelect ? aiSubjectSelect.value : '9489';
+        const subjectLabel = aiSubjectSelect && aiSubjectSelect.selectedOptions[0] ? aiSubjectSelect.selectedOptions[0].textContent.trim() : subjectCode;
         const sourceFileLabel = uploadedFileName || 'Pasted Notes';
         const userPrompt = aiPromptInput.value.trim() || 'Focus on key dates, causes, and exam definitions.';
         const qCount = parseInt(aiQCountSelect.value, 10) || 12;
@@ -1972,7 +2076,7 @@
             setAIError('Please enter your Groq API key (starts with gsk_...). You can get one free at console.groq.com/keys.');
             return;
           }
-          localStorage.setItem('history_snake_groq_key', apiKey);
+          safeSet('history_snake_groq_key', apiKey);
           headers['Authorization'] = `Bearer ${apiKey}`;
           useJsonMode = true;
         } else if (provider === 'openrouter') {
@@ -1983,7 +2087,7 @@
             setAIError('Please enter your OpenRouter API key. It is stored only in your browser localStorage.');
             return;
           }
-          localStorage.setItem('history_snake_or_key', apiKey);
+          safeSet('history_snake_or_key', apiKey);
           headers['Authorization'] = `Bearer ${apiKey}`;
           headers['HTTP-Referer'] = window.location.href;
           headers['X-Title'] = 'Post-WWI Italy History Snake';
@@ -2010,7 +2114,7 @@
           'Rules: "answer" must be an integer 0, 1, 2, or 3 matching the correct option index. Every question must have exactly 4 distinct options.';
 
         const userMessage =
-          `Cambridge Zone 3 Subject Code: ${subjectCode}. Source: ${sourceFileLabel}.\n` +
+          `Cambridge Zone 3 subject: ${subjectLabel}. Source: ${sourceFileLabel}.\n` +
           `Generate exactly ${qCount} multiple-choice questions and clearly separated study notes grouped by distinct section/subtopic based on the material below.\n` +
           `User Focus: ${userPrompt}\n\n` +
           `Source Material:\n${sourceText}`;
@@ -2069,12 +2173,13 @@
           }
 
           const normalizedQuestions = parsed.questions
-            .filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4)
+            .filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4 &&
+              new Set(q.options.map(o => String(o).trim().toLowerCase())).size === 4)
             .map(q => ({
               topic: String(q.topic || 'General'),
               question: String(q.question),
               options: q.options.map(o => String(o)),
-              correct: Math.min(3, Math.max(0, parseInt(q.answer ?? q.correct ?? 0, 10) || 0)),
+              correct: parseAnswerIndex(q.answer ?? q.correct),
               fact: String(q.fact || 'Correct!')
             }));
 
@@ -2097,7 +2202,7 @@
           document.querySelector('header h1').innerHTML = `History <span class="text-amber-500">Snake</span>`;
 
           wasPlayingBeforeModal = false;
-          aiModal.classList.add('hidden');
+          hideModal(aiModal);
           startGame();
         } catch (err) {
           let hint = '';
@@ -2119,7 +2224,7 @@
         selectedNoteSection = 'ALL';
         activeQuestionBank = QUESTION_BANK.slice();
         activeStudyNotes = DEFAULT_NOTES.slice();
-        currentDeckTitle = 'History Snake';
+        currentDeckTitle = 'Post-WWI Italy';
         document.querySelector('header h1').innerHTML = 'History <span class="text-amber-500">Snake</span>';
         populateTopicDropdown();
         renderStudyNotes();
@@ -2127,16 +2232,158 @@
         setAIStatus('Restored the built-in 9489 Post-WWI Italy (1919–1922) deck!');
       }
 
+      // --- LEADERBOARD (local scores always work; Firebase sync is used only when the host provides it) ---
+      const LB_KEY = 'history_snake_local_lb_v1';
+      const USERNAME_KEY = 'history_snake_username_v1';
+      const lbModal = document.getElementById('leaderboard-modal');
+      const lbStatus = document.getElementById('lb-sync-status');
+      const lbList = document.getElementById('leaderboard-list');
+      const usernameInput = document.getElementById('player-username-input');
+      let lbEntries = [];
+      let lbCloud = null; // { db, uid, doc, setDoc } once Firebase is connected
+
+      function cleanName(raw) {
+        return String(raw || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Anonymous';
+      }
+      function currentPlayerName() {
+        return cleanName((usernameInput && usernameInput.value.trim()) || safeGet(USERNAME_KEY));
+      }
+      function saveUsername() {
+        const n = usernameInput ? usernameInput.value.trim() : '';
+        if (n) safeSet(USERNAME_KEY, cleanName(n));
+      }
+      function readLocalLb() {
+        try {
+          const arr = JSON.parse(safeGet(LB_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+      function sortLb(list) {
+        return list.slice().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.accuracy || 0) - (a.accuracy || 0) || (a.updatedAt || 0) - (b.updatedAt || 0));
+      }
+      function mk(tag, cls, text) {
+        const el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function renderLeaderboard() {
+        const rows = sortLb(lbEntries).slice(0, 20);
+        lbList.textContent = '';
+        if (!rows.length) {
+          lbList.appendChild(mk('p', 'text-xs text-stone-400 italic', 'No scores recorded yet. Play a round to claim #1!'));
+          return;
+        }
+        rows.forEach((e, i) => {
+          const mine = lbCloud ? e.id === lbCloud.uid : false;
+          const row = mk('div', `flex items-center justify-between gap-3 p-2.5 rounded-xl border ${mine ? 'bg-amber-950/30 border-amber-500/60' : 'bg-stone-900/90 border-stone-700'}`);
+          const left = mk('div', 'flex items-center gap-2.5 min-w-0');
+          left.appendChild(mk('span', 'w-7 text-center font-bold text-sm text-amber-400', ['🥇', '🥈', '🥉'][i] || `#${i + 1}`));
+          const info = mk('div', 'min-w-0');
+          info.appendChild(mk('div', 'text-xs sm:text-sm font-semibold text-stone-100 truncate', cleanName(e.username) + (mine ? ' (you)' : '')));
+          info.appendChild(mk('div', 'text-[10px] text-stone-400 truncate', `${String(e.subjectCode || '9489').slice(0, 8)} • ${String(e.deckTitle || 'History Snake').slice(0, 48)}`));
+          left.appendChild(info);
+          const right = mk('div', 'text-right shrink-0');
+          right.appendChild(mk('div', 'text-sm font-bold text-lime-400', `${Number(e.score) || 0} pts`));
+          right.appendChild(mk('div', 'text-[10px] text-stone-400', `${Number(e.accuracy) || 0}% acc`));
+          row.append(left, right);
+          lbList.appendChild(row);
+        });
+      }
+
+      async function submitScore({ score, accuracy }) {
+        if (!(score > 0)) return;
+        const payload = {
+          username: currentPlayerName(),
+          score: Number(score) || 0,
+          accuracy: Number(accuracy) || 0,
+          subjectCode: String(currentSubjectCode || '9489'),
+          deckTitle: String(currentDeckTitle || 'History Snake').slice(0, 48),
+          updatedAt: Date.now()
+        };
+        const local = sortLb(readLocalLb().concat(payload)).slice(0, 20);
+        safeSet(LB_KEY, JSON.stringify(local));
+        if (!lbCloud) { lbEntries = local; renderLeaderboard(); return; }
+        try {
+          const existing = lbEntries.find(e => e.id === lbCloud.uid);
+          if (!existing || payload.score >= (existing.score || 0)) {
+            await lbCloud.setDoc(lbCloud.doc(lbCloud.db, 'artifacts', appId, 'public', 'data', 'leaderboard', lbCloud.uid), { ...payload, userId: lbCloud.uid });
+          }
+        } catch (err) {
+          console.warn('Could not sync score:', err);
+        }
+      }
+
+      async function initLeaderboard() {
+        lbEntries = readLocalLb();
+        renderLeaderboard();
+        if (typeof __firebase_config === 'undefined') {
+          lbStatus.textContent = 'Standalone mode — showing high scores saved on this device.';
+          return;
+        }
+        lbStatus.textContent = 'Connecting to the synced leaderboard...';
+        try {
+          const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')
+          ]);
+          const app = appMod.initializeApp(JSON.parse(__firebase_config));
+          const auth = authMod.getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(auth);
+          }
+          if (!auth.currentUser) throw new Error('No authenticated user');
+          const db = fsMod.getFirestore(app);
+          lbCloud = { db, uid: auth.currentUser.uid, doc: fsMod.doc, setDoc: fsMod.setDoc };
+          lbStatus.textContent = 'Live scores from all players.';
+          fsMod.onSnapshot(fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard'),
+            snap => { lbEntries = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderLeaderboard(); },
+            err => {
+              console.warn('Leaderboard sync error:', err);
+              lbCloud = null;
+              lbEntries = readLocalLb();
+              lbStatus.textContent = 'Sync unavailable — showing high scores saved on this device.';
+              renderLeaderboard();
+            });
+        } catch (err) {
+          console.warn('Leaderboard init error:', err);
+          lbCloud = null;
+          lbStatus.textContent = 'Sync unavailable — showing high scores saved on this device.';
+        }
+      }
+
+      function openLeaderboard() {
+        pauseForModal();
+        renderLeaderboard();
+        showModal(lbModal);
+        document.getElementById('btn-close-leaderboard').focus();
+      }
+      function closeLeaderboard() {
+        hideModal(lbModal);
+        resumeAfterModal();
+      }
+
       // --- INPUT HANDLING ---
       function setDirection(nx, ny) {
         if (state !== 'PLAYING' || isPaused) return;
         // Prevent 180-degree reversal
-        if (nx !== 0 && dir.x === -nx) return;
-        if (ny !== 0 && dir.y === -ny) return;
-        nextDir = { x: nx, y: ny };
+        const last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+        if (nx !== 0 && last.x === -nx) return;
+        if (ny !== 0 && last.y === -ny) return;
+        if (last.x === nx && last.y === ny) return;
+        if (dirQueue.length < 2) dirQueue.push({ x: nx, y: ny });
       }
 
       window.addEventListener('keydown', e => {
+        const lbOpen = !lbModal.classList.contains('hidden');
+        const aiOpen = !aiModal.classList.contains('hidden');
+        if (lbOpen || aiOpen) {
+          if (e.code === 'Escape') { if (lbOpen) closeLeaderboard(); else closeAIModal(); }
+          return;
+        }
         // Don't hijack keys while typing inside inputs/textareas/selects
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
@@ -2248,6 +2495,14 @@
         pauseOverlay.classList.remove('hidden');
       });
 
+      // Leaderboard Events
+      document.getElementById('btn-leaderboard').addEventListener('click', openLeaderboard);
+      document.getElementById('btn-end-leaderboard').addEventListener('click', openLeaderboard);
+      document.getElementById('btn-close-leaderboard').addEventListener('click', closeLeaderboard);
+      document.getElementById('btn-close-leaderboard-bottom').addEventListener('click', closeLeaderboard);
+      lbModal.addEventListener('click', e => { if (e.target === lbModal) closeLeaderboard(); });
+      if (usernameInput) usernameInput.addEventListener('change', saveUsername);
+
       // AI Modal Events
       document.getElementById('btn-ai-gen').addEventListener('click', openAIModal);
       document.getElementById('btn-open-ai-start').addEventListener('click', openAIModal);
@@ -2273,15 +2528,23 @@
       window.onload = function () {
         hudHighScore.textContent = String(highScore);
         // Restore saved API keys if present
-        const savedGroqKey = localStorage.getItem('history_snake_groq_key');
+        const savedGroqKey = safeGet('history_snake_groq_key');
         if (savedGroqKey) groqApiKeyInput.value = savedGroqKey;
-        const savedOrKey = localStorage.getItem('history_snake_or_key');
+        const savedOrKey = safeGet('history_snake_or_key');
         if (savedOrKey) orApiKeyInput.value = savedOrKey;
         populateTopicDropdown();
         renderStudyNotes();
         renderSavedDecks();
+        const savedName = safeGet(USERNAME_KEY);
+        if (savedName && usernameInput) usernameInput.value = savedName;
+        initLeaderboard();
         resizeCanvas();
       };
+
+      // Keep the canvas sharp if layout shifts after load (e.g. Tailwind CDN styles arriving late)
+      if ('ResizeObserver' in window) new ResizeObserver(() => resizeCanvas()).observe(canvasWrapper);
+      // Auto-pause when the tab is hidden so a run isn't lost
+      document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'PLAYING') pauseGame(false); });
     })();
   </script>
 </body>
