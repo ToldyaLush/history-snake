@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Post-WWI Italy: History Snake (1919–1922)</title>
+  <title>History Snake — Cambridge Zone 3 Revision</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,10 +142,10 @@
     <header class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div>
         <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-400">
-          <span>A Level History • 1919–1922</span>
+          <span>Cambridge Zone 3 • 0470 • 0460 • 9609 • 9626 • 9489</span>
         </div>
         <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-100 leading-tight">
-          Italy After WWI: <span class="text-amber-500">History Snake</span>
+          History <span class="text-amber-500">Snake</span>
         </h1>
       </div>
 
@@ -281,12 +281,15 @@
             <div class="flex items-center justify-between border-b border-stone-700 pb-3 mb-3">
               <div>
                 <h2 id="notes-overlay-title" class="font-serif-display text-xl sm:text-2xl font-bold text-amber-400">Paused — Quick Study Notes</h2>
-                <p id="notes-overlay-subtitle" class="text-xs text-stone-400">Review the 6 key post-WWI crises before resuming.</p>
+                <p id="notes-overlay-subtitle" class="text-xs text-stone-400">Review your separated syllabus sections before resuming.</p>
               </div>
               <button id="btn-resume" class="btn-gold px-4 py-2 rounded-lg text-xs sm:text-sm font-bold">
                 Resume
               </button>
             </div>
+
+            <!-- Section Filter Bar for Study Notes -->
+            <div id="notes-filter-bar" class="flex flex-wrap gap-1.5 mb-3"></div>
 
             <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-stone-200 leading-relaxed flex-1">
               <!-- Populated dynamically by renderStudyNotes() -->
@@ -401,28 +404,28 @@
             1. Upload Study File (.txt, .md, .csv, .pdf)
           </label>
           <input id="ai-file-input" type="file" accept=".txt,.md,.csv,.pdf"
-            class="block w-full text-xs text-stone-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-600 file:text-stone-950 hover:file:bg-amber-500 cursor-pointer" />
-          <p id="ai-file-status" class="text-[11px] text-stone-400 mt-1.5">No file uploaded yet. You can also paste text below.</p>
-        </div>
-
-        <!-- Pasted Text -->
-        <div>
-          <label for="ai-text-input" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
-            2. Or Paste Study Notes / Source Text
-          </label>
-          <textarea id="ai-text-input" rows="4" placeholder="Paste textbook notes, essay outlines, or bullet points here..."
-            class="w-full bg-stone-900 border border-stone-700 rounded-xl p-3 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500"></textarea>
-        </div>
-
-        <!-- Custom Prompt + Question Count -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Custom Prompt + Subject Code + Question Count -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="ai-subject-select" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
+              3. Subject Code
+            </label>
+            <select id="ai-subject-select" class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500">
+              <option value="9489" selected>9489 History (AS/A)</option>
+              <option value="0470">0470 History (IGCSE)</option>
+              <option value="0460">0460 Geography (IGCSE)</option>
+              <option value="9609">9609 Business (AS/A)</option>
+              <option value="9626">9626 IT (AS/A)</option>
+              <option value="OTHER">Other Cambridge</option>
+            </select>
+          </div>
           <div class="sm:col-span-2">
             <label for="ai-prompt-input" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-300 mb-1">
-              3. Custom Prompt / Focus
+              Custom Prompt / Section Focus
             </label>
             <input id="ai-prompt-input" type="text"
               value="Focus on key dates, causes, and exam definitions."
-              placeholder="e.g., Focus on key dates, causes, and exam definitions"
+              placeholder="e.g., Separate notes by section & focus on dates/causes"
               class="w-full bg-stone-900 border border-stone-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:outline-none focus:border-amber-500" />
           </div>
           <div>
@@ -519,6 +522,21 @@
                   class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-500" />
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Saved Decks Library -->
+        <div class="bg-stone-900/90 border border-stone-700 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+              Saved AI Decks (Stored Locally)
+            </label>
+            <button id="btn-export-deck" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 transition">
+              Export Active JSON
+            </button>
+          </div>
+          <div id="saved-decks-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+            <p class="text-[11px] text-stone-400 italic">No saved AI decks yet. Generate one above and it will be saved automatically for easy re-practice.</p>
           </div>
         </div>
 
@@ -707,6 +725,7 @@
       const GRID_COLS = 20;
       const GRID_ROWS = 15;
       const STORAGE_KEY = 'italy_history_snake_highscore_v1';
+      const SAVED_DECKS_KEY = 'history_snake_saved_decks_v1';
 
       // --- DOM ELEMENTS ---
       const canvas = document.getElementById('gameCanvas');
@@ -744,6 +763,7 @@
       const aiFileInput = document.getElementById('ai-file-input');
       const aiFileStatus = document.getElementById('ai-file-status');
       const aiTextInput = document.getElementById('ai-text-input');
+      const aiSubjectSelect = document.getElementById('ai-subject-select');
       const aiPromptInput = document.getElementById('ai-prompt-input');
       const aiQCountSelect = document.getElementById('ai-qcount-select');
       const aiProviderSelect = document.getElementById('ai-provider-select');
@@ -761,6 +781,8 @@
       const btnGenerateAI = document.getElementById('btn-generate-ai');
       const aiSpinner = document.getElementById('ai-spinner');
       const aiBtnLabel = document.getElementById('ai-btn-label');
+      const savedDecksList = document.getElementById('saved-decks-list');
+      const btnExportDeck = document.getElementById('btn-export-deck');
 
       // Default Built-in Study Notes (6 Post-WWI Italy Subtopics)
       const DEFAULT_NOTES = [
@@ -814,12 +836,180 @@
       ];
 
       // Active deck state (defaults to built-in Post-WWI Italy)
-      let currentDeckTitle = 'Post-WWI Italy: History Snake (1919–1922)';
+      let currentDeckId = 'default-italy';
+      let currentDeckTitle = 'History Snake';
+      let currentSubjectCode = '9489';
+      let currentSourceFile = 'Built-in 9489 Notes';
       let activeQuestionBank = QUESTION_BANK.slice();
       let activeStudyNotes = DEFAULT_NOTES.slice();
+      let selectedNoteSection = 'ALL';
       let uploadedFileText = '';
+      let uploadedFileName = '';
       let isPaused = false;
       let wasPlayingBeforeModal = false;
+
+      function getSavedDecks() {
+        try {
+          const raw = localStorage.getItem(SAVED_DECKS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          console.warn('Could not read saved decks from localStorage:', err);
+          return [];
+        }
+      }
+
+      function saveDecksToStorage(decks) {
+        try {
+          localStorage.setItem(SAVED_DECKS_KEY, JSON.stringify(Array.isArray(decks) ? decks : []));
+        } catch (err) {
+          console.warn('Could not save decks to localStorage:', err);
+        }
+      }
+
+      function saveCurrentGeneratedDeck(title, subjectCode, sourceFile, questions, notes) {
+        const decks = getSavedDecks();
+        const id = 'deck-' + Date.now();
+        const newDeck = {
+          id,
+          title,
+          subjectCode: subjectCode || '9489',
+          sourceFile: sourceFile || 'Pasted Notes',
+          createdAt: new Date().toLocaleDateString(),
+          questions,
+          notes
+        };
+        decks.unshift(newDeck);
+        // Keep up to 25 most recent decks
+        saveDecksToStorage(decks.slice(0, 25));
+        currentDeckId = id;
+        renderSavedDecks();
+        return id;
+      }
+
+      function loadSavedDeck(deckId) {
+        const decks = getSavedDecks();
+        const found = decks.find(d => d.id === deckId);
+        if (!found) return;
+        currentDeckId = found.id;
+        currentDeckTitle = found.title || 'Saved Deck';
+        currentSubjectCode = found.subjectCode || '9489';
+        currentSourceFile = found.sourceFile || 'Pasted Notes';
+        selectedNoteSection = 'ALL';
+        activeQuestionBank = found.questions.slice();
+        activeStudyNotes = Array.isArray(found.notes) && found.notes.length > 0
+          ? found.notes
+          : [{ topic: currentDeckTitle, bullets: ['Review each question carefully as you play!'] }];
+
+        populateTopicDropdown();
+        renderStudyNotes();
+        document.querySelector('header h1').innerHTML = `History <span class="text-amber-500">Snake</span>`;
+        renderSavedDecks();
+        setAIStatus(`Loaded [${currentSubjectCode}] "${currentDeckTitle}" from ${currentSourceFile} (${activeQuestionBank.length} questions).`);
+      }
+
+      function deleteSavedDeck(deckId) {
+        const decks = getSavedDecks().filter(d => d.id !== deckId);
+        saveDecksToStorage(decks);
+        if (currentDeckId === deckId) {
+          resetToItalyDeck();
+        }
+        renderSavedDecks();
+      }
+
+      function exportActiveDeck() {
+        const payload = {
+          title: currentDeckTitle,
+          subjectCode: currentSubjectCode,
+          sourceFile: currentSourceFile,
+          exportedAt: new Date().toISOString(),
+          notes: activeStudyNotes,
+          questions: activeQuestionBank
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = `${currentSubjectCode}_${currentDeckTitle}`.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'history_snake_deck';
+        a.href = url;
+        a.download = `${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        setAIStatus(`Exported [${currentSubjectCode}] "${currentDeckTitle}" as JSON backup.`);
+      }
+
+      function renderSavedDecks() {
+        if (!savedDecksList) return;
+        const decks = getSavedDecks();
+        if (decks.length === 0) {
+          savedDecksList.innerHTML = '<p class="text-[11px] text-stone-400 italic">No saved AI decks yet. Generate one above and it will be saved automatically, separated by subject code and source file.</p>';
+          return;
+        }
+        savedDecksList.innerHTML = '';
+
+        // Group decks by source file so decks from the same file stay neatly separated and traceable
+        const grouped = {};
+        decks.forEach(d => {
+          const groupKey = `${d.subjectCode || '9489'} • ${d.sourceFile || 'Pasted Notes'}`;
+          if (!grouped[groupKey]) grouped[groupKey] = [];
+          grouped[groupKey].push(d);
+        });
+
+        Object.keys(grouped).forEach(groupKey => {
+          const groupHeader = document.createElement('div');
+          groupHeader.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-400/90 pt-1.5 pb-0.5 border-b border-stone-800';
+          groupHeader.textContent = groupKey;
+          savedDecksList.appendChild(groupHeader);
+
+          grouped[groupKey].forEach(deck => {
+            const isActive = deck.id === currentDeckId;
+            const row = document.createElement('div');
+            row.className = `flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border ${isActive ? 'bg-amber-950/30 border-amber-500/70' : 'bg-stone-950/70 border-stone-700'}`;
+
+            const info = document.createElement('div');
+            info.className = 'min-w-0 flex-1';
+            const titleEl = document.createElement('div');
+            titleEl.className = 'text-xs font-semibold text-stone-100 truncate';
+            titleEl.textContent = deck.title + (isActive ? ' (Active)' : '');
+            const sectionCount = Array.isArray(deck.notes) ? deck.notes.length : 1;
+            const metaEl = document.createElement('div');
+            metaEl.className = 'text-[10px] text-stone-400';
+            metaEl.textContent = `${deck.questions.length} Qs • ${sectionCount} section${sectionCount === 1 ? '' : 's'} • ${deck.createdAt || 'recently'}`;
+            info.appendChild(titleEl);
+            info.appendChild(metaEl);
+
+            const actions = document.createElement('div');
+            actions.className = 'flex items-center gap-1.5 shrink-0';
+
+            const loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-stone-950 transition';
+            loadBtn.textContent = isActive ? 'Play' : 'Load';
+            loadBtn.addEventListener('click', () => {
+              loadSavedDeck(deck.id);
+              if (isActive) {
+                wasPlayingBeforeModal = false;
+                closeAIModal();
+                startGame();
+              }
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'px-2 py-1 rounded text-[11px] font-semibold bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-100 transition';
+            delBtn.textContent = 'Delete';
+            delBtn.addEventListener('click', () => deleteSavedDeck(deck.id));
+
+            actions.appendChild(loadBtn);
+            actions.appendChild(delBtn);
+            row.appendChild(info);
+            row.appendChild(actions);
+            savedDecksList.appendChild(row);
+          });
+        });
+      }
 
       // --- GAME STATE ---
       let state = 'START'; // START | PLAYING | PAUSED | GAMEOVER
@@ -1123,11 +1313,49 @@
       // --- GAME LIFECYCLE ---
       function renderStudyNotes() {
         const grid = document.getElementById('notes-grid');
+        const filterBar = document.getElementById('notes-filter-bar');
         if (!grid) return;
+
+        // Render interactive section filter chips so notes from the same file stay cleanly separated
+        if (filterBar) {
+          filterBar.innerHTML = '';
+          const allChip = document.createElement('button');
+          allChip.type = 'button';
+          allChip.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${selectedNoteSection === 'ALL' ? 'bg-amber-600 border-amber-400 text-stone-950' : 'bg-stone-900 border-stone-700 text-stone-300 hover:bg-stone-800'}`;
+          allChip.textContent = `All Sections (${activeStudyNotes.length})`;
+          allChip.addEventListener('click', () => {
+            selectedNoteSection = 'ALL';
+            renderStudyNotes();
+          });
+          filterBar.appendChild(allChip);
+
+          activeStudyNotes.forEach(section => {
+            const label = section.topic || 'Section';
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${selectedNoteSection === label ? 'bg-amber-600 border-amber-400 text-stone-950' : 'bg-stone-900 border-stone-700 text-stone-300 hover:bg-stone-800'}`;
+            chip.textContent = label;
+            chip.addEventListener('click', () => {
+              selectedNoteSection = label;
+              renderStudyNotes();
+            });
+            filterBar.appendChild(chip);
+          });
+        }
+
+        const visibleNotes = selectedNoteSection === 'ALL'
+          ? activeStudyNotes
+          : activeStudyNotes.filter(s => (s.topic || 'Section') === selectedNoteSection);
+
         grid.innerHTML = '';
-        activeStudyNotes.forEach(section => {
+        visibleNotes.forEach(section => {
           const card = document.createElement('div');
           card.className = 'bg-stone-900 border border-stone-700 rounded-xl p-3';
+
+          const meta = document.createElement('div');
+          meta.className = 'text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-0.5';
+          meta.textContent = `${currentSubjectCode} • ${currentSourceFile}`;
+
           const title = document.createElement('h3');
           title.className = 'font-serif-display text-sm font-bold text-amber-400 mb-1';
           title.textContent = section.topic || 'Topic Notes';
@@ -1138,6 +1366,7 @@
             li.textContent = b;
             ul.appendChild(li);
           });
+          card.appendChild(meta);
           card.appendChild(title);
           card.appendChild(ul);
           grid.appendChild(card);
@@ -1651,9 +1880,11 @@
         const file = e.target.files && e.target.files[0];
         if (!file) {
           uploadedFileText = '';
+          uploadedFileName = '';
           aiFileStatus.textContent = 'No file uploaded yet. You can also paste text below.';
           return;
         }
+        uploadedFileName = file.name;
         aiFileStatus.textContent = `Reading "${file.name}"...`;
         try {
           if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
@@ -1700,6 +1931,8 @@
       async function handleGenerateAI() {
         const pasted = aiTextInput.value.trim();
         const sourceText = [uploadedFileText, pasted].filter(Boolean).join('\n\n').slice(0, 18000);
+        const subjectCode = aiSubjectSelect ? aiSubjectSelect.value : '9489';
+        const sourceFileLabel = uploadedFileName || 'Pasted Notes';
         const userPrompt = aiPromptInput.value.trim() || 'Focus on key dates, causes, and exam definitions.';
         const qCount = parseInt(aiQCountSelect.value, 10) || 12;
 
@@ -1761,7 +1994,8 @@
           'Rules: "answer" must be an integer 0, 1, 2, or 3 matching the correct option index. Every question must have exactly 4 distinct options.';
 
         const userMessage =
-          `Generate exactly ${qCount} multiple-choice questions and concise study notes based on the material below.\n` +
+          `Cambridge Zone 3 Subject Code: ${subjectCode}. Source: ${sourceFileLabel}.\n` +
+          `Generate exactly ${qCount} multiple-choice questions and clearly separated study notes grouped by distinct section/subtopic based on the material below.\n` +
           `User Focus: ${userPrompt}\n\n` +
           `Source Material:\n${sourceText}`;
 
@@ -1837,10 +2071,14 @@
             ? parsed.notes
             : [{ topic: parsed.title || 'Custom Notes', bullets: ['Review each question carefully as you play!'] }];
           currentDeckTitle = parsed.title || 'Custom AI Study Deck';
+          currentSubjectCode = subjectCode;
+          currentSourceFile = sourceFileLabel;
+          selectedNoteSection = 'ALL';
 
+          saveCurrentGeneratedDeck(currentDeckTitle, currentSubjectCode, currentSourceFile, activeQuestionBank, activeStudyNotes);
           populateTopicDropdown();
           renderStudyNotes();
-          document.querySelector('header h1').innerHTML = `${currentDeckTitle}: <span class="text-amber-500">History Snake</span>`;
+          document.querySelector('header h1').innerHTML = `History <span class="text-amber-500">Snake</span>`;
 
           wasPlayingBeforeModal = false;
           aiModal.classList.add('hidden');
@@ -1859,13 +2097,18 @@
       }
 
       function resetToItalyDeck() {
+        currentDeckId = 'default-italy';
+        currentSubjectCode = '9489';
+        currentSourceFile = 'Built-in 9489 Notes';
+        selectedNoteSection = 'ALL';
         activeQuestionBank = QUESTION_BANK.slice();
         activeStudyNotes = DEFAULT_NOTES.slice();
-        currentDeckTitle = 'Post-WWI Italy: History Snake (1919–1922)';
-        document.querySelector('header h1').innerHTML = 'Italy After WWI: <span class="text-amber-500">History Snake</span>';
+        currentDeckTitle = 'History Snake';
+        document.querySelector('header h1').innerHTML = 'History <span class="text-amber-500">Snake</span>';
         populateTopicDropdown();
         renderStudyNotes();
-        setAIStatus('Restored the built-in 18-question Post-WWI Italy (1919–1922) deck!');
+        renderSavedDecks();
+        setAIStatus('Restored the built-in 9489 Post-WWI Italy (1919–1922) deck!');
       }
 
       // --- INPUT HANDLING ---
@@ -1995,6 +2238,7 @@
       document.getElementById('btn-close-ai').addEventListener('click', closeAIModal);
       document.getElementById('btn-cancel-ai').addEventListener('click', closeAIModal);
       document.getElementById('btn-reset-italy').addEventListener('click', resetToItalyDeck);
+      if (btnExportDeck) btnExportDeck.addEventListener('click', exportActiveDeck);
       btnGenerateAI.addEventListener('click', handleGenerateAI);
 
       // Speed Selector Buttons
@@ -2019,6 +2263,7 @@
         if (savedOrKey) orApiKeyInput.value = savedOrKey;
         populateTopicDropdown();
         renderStudyNotes();
+        renderSavedDecks();
         resizeCanvas();
       };
     })();
